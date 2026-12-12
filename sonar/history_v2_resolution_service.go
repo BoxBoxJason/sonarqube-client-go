@@ -10,9 +10,10 @@ import (
 var (
 	// allowedHistoryGetIssueDensityHistoryEntityType is the set of allowed values for the corresponding option.
 	allowedHistoryGetIssueDensityHistoryEntityType = map[string]struct{}{
-		"PORTFOLIO":      {},
-		"PROJECT_BRANCH": {},
-		"APPLICATION":    {},
+		HistoryEntityTypePortfolio:     {},
+		HistoryEntityTypeProjectBranch: {},
+		HistoryEntityTypeApplication:   {},
+		HistoryEntityTypeOrganization:  {},
 	}
 	// allowedHistoryGetIssueDensityHistorySliceBy is the set of allowed values for the corresponding option.
 	allowedHistoryGetIssueDensityHistorySliceBy = map[string]struct{}{
@@ -25,9 +26,10 @@ var (
 	}
 	// allowedHistoryGetIssueResolutionHistoryEntityType is the set of allowed values for the corresponding option.
 	allowedHistoryGetIssueResolutionHistoryEntityType = map[string]struct{}{
-		"PORTFOLIO":      {},
-		"PROJECT_BRANCH": {},
-		"APPLICATION":    {},
+		HistoryEntityTypePortfolio:     {},
+		HistoryEntityTypeProjectBranch: {},
+		HistoryEntityTypeApplication:   {},
+		HistoryEntityTypeOrganization:  {},
 	}
 	// allowedHistoryGetIssueResolutionHistoryStatistic is the set of allowed values for the corresponding option.
 	allowedHistoryGetIssueResolutionHistoryStatistic = map[string]struct{}{
@@ -87,7 +89,7 @@ type HistoryGetIssueDensityHistoryOptions struct {
 	// EntityId the ID of the entity to retrieve issue density history for. This field is required.
 	EntityId string `json:"entityId"`
 	// EntityType the entity's type. This field is required. Allowed values: PORTFOLIO,
-	// PROJECT_BRANCH, APPLICATION.
+	// PROJECT_BRANCH, APPLICATION, ORGANIZATION.
 	EntityType string `json:"entityType"`
 	// StartDate the date and time to begin returning issue density history in ISO 8601 format
 	// (inclusive). The start date may not be more than 1 year in the past. This field is required.
@@ -153,7 +155,7 @@ type HistoryGetIssueResolutionHistoryOptions struct {
 	// required.
 	EntityId string `json:"entityId"`
 	// EntityType the entity's type. This field is required. Allowed values: PORTFOLIO,
-	// PROJECT_BRANCH, APPLICATION.
+	// PROJECT_BRANCH, APPLICATION, ORGANIZATION.
 	EntityType string `json:"entityType"`
 	// Statistic the issue resolution statistic to return. This field is required. Allowed values:
 	// MTTR, RECENT_MTTR, RESOLVED_ISSUES.

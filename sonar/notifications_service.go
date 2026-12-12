@@ -13,10 +13,18 @@ var (
 		"groupSubscription": {},
 		"all":               {},
 	}
-	// allowedNotificationGroupTypes is the set of allowed notification types for group subscriptions.
-	allowedNotificationGroupTypes = map[string]struct{}{
-		"security-alert-raised": {},
-	}
+)
+
+const (
+	// NotificationGroupTypeSecurityAlertRaised is the notification type sent when a
+	// security alert is raised. It is the only group notification type of
+	// SonarQube Server 2026.5; Community Build has no group notification type.
+	NotificationGroupTypeSecurityAlertRaised = "security-alert-raised"
+	// NotificationChannelEmail is the key of the email notification channel.
+	NotificationChannelEmail = "EmailNotificationChannel"
+	// NotificationChannelBanner is the key of the in-app banner notification channel
+	// (since 2026.6, formerly SecurityAlertBannerChannel).
+	NotificationChannelBanner = "BannerChannel"
 )
 
 // NotificationsService handles communication with the notifications related methods
@@ -55,10 +63,22 @@ type NotificationsGroupSubscription struct {
 	ChannelKey string `json:"channelKey,omitempty"`
 }
 
+// NotificationsGroupNotificationType represents a notification type a group can
+// subscribe to, on a given channel.
+type NotificationsGroupNotificationType struct {
+	// NotificationType is the notification type (e.g. security-alert-raised).
+	NotificationType string `json:"notificationType,omitempty"`
+	// ChannelKey is the key of the notification channel (e.g. EmailNotificationChannel, BannerChannel).
+	ChannelKey string `json:"channelKey,omitempty"`
+}
+
 // NotificationsListGroups represents the response from listing all group notification subscriptions.
 type NotificationsListGroups struct {
 	// Subscriptions is the list of group notification subscriptions.
 	Subscriptions []NotificationsGroupSubscription `json:"subscriptions,omitempty"`
+	// AvailableTypes is the list of notification type and channel pairs groups can
+	// subscribe to. Since 2026.6 (Community Build 26.12).
+	AvailableTypes []NotificationsGroupNotificationType `json:"availableTypes,omitempty"`
 }
 
 // NotificationsUserGroupSubscription represents a notification subscription of one of the current user's groups.
@@ -67,6 +87,9 @@ type NotificationsUserGroupSubscription struct {
 	GroupName string `json:"groupName,omitempty"`
 	// NotificationType is the notification type (e.g. security-alert-raised).
 	NotificationType string `json:"notificationType,omitempty"`
+	// ChannelKey is the key of the notification channel (e.g. BannerChannel).
+	// Since 2026.6 (Community Build 26.12).
+	ChannelKey string `json:"channelKey,omitempty"`
 }
 
 // NotificationsListGroupSubscriptions represents the response from listing the current user's group subscriptions.
@@ -112,10 +135,13 @@ type NotificationsGroupOptions struct {
 	// GroupUuid is the UUID of the group.
 	// This field is required.
 	GroupUuid string `url:"groupUuid"`
-	// Type is the notification type.
-	// This field is required.
-	// Allowed values: security-alert-raised.
+	// Type is the notification type (e.g. security-alert-raised).
+	// This field is required. The types a group can subscribe to depend on the
+	// server and the channel, see NotificationsListGroups.AvailableTypes.
 	Type string `url:"type"`
+	// Channel is the delivery channel (e.g. EmailNotificationChannel, BannerChannel).
+	// Defaults to email. Since 2026.6 (Community Build 26.12); older servers ignore it.
+	Channel string `url:"channel,omitempty"`
 }
 
 // NotificationsListOptions contains parameters for the List method.
@@ -170,17 +196,7 @@ func (s *NotificationsService) ValidateGroupOpt(opt *NotificationsGroupOptions) 
 		return err
 	}
 
-	err = ValidateRequired(opt.Type, "Type")
-	if err != nil {
-		return err
-	}
-
-	err = IsValueAuthorized(opt.Type, allowedNotificationGroupTypes, "Type")
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return ValidateRequired(opt.Type, "Type")
 }
 
 // ValidateListOpt validates the options for the List method.

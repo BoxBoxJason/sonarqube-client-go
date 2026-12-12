@@ -12113,12 +12113,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "key",
+              "exampleValue": "name",
               "possibleValues": [
+                "name",
                 "key",
                 "updatedAt",
-                "createdAt",
-                "name"
+                "createdAt"
               ]
             },
             {
@@ -13263,12 +13263,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "key",
+              "exampleValue": "name",
               "possibleValues": [
+                "name",
                 "key",
                 "updatedAt",
-                "createdAt",
-                "name"
+                "createdAt"
               ]
             },
             {
@@ -15147,7 +15147,7 @@
               "description": "Comma-separated list of additional fields to be returned in the response. All the fields are returned by default, except actives.",
               "required": false,
               "internal": false,
-              "exampleValue": "langName,tags",
+              "exampleValue": "htmlDesc,langName",
               "possibleValues": [
                 "actives",
                 "cleanCodeAttribute",
@@ -15405,12 +15405,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "key",
+              "exampleValue": "name",
               "possibleValues": [
+                "name",
                 "key",
                 "updatedAt",
-                "createdAt",
-                "name"
+                "createdAt"
               ]
             },
             {

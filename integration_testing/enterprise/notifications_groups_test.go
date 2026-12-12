@@ -78,4 +78,31 @@ var _ = Describe("Notifications group subscriptions", Ordered, func() {
 			Expect(sub.GroupUuid).NotTo(Equal(groupUUID))
 		}
 	})
+
+	It("should subscribe and unsubscribe a group on an explicit channel", func() {
+		opt := &sonar.NotificationsGroupOptions{GroupUuid: groupUUID, Type: notificationType, Channel: sonar.NotificationChannelEmail}
+
+		resp, err := client.Notifications.AddGroup(context.Background(), opt)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(resp.StatusCode).To(Equal(http.StatusNoContent))
+
+		result, _, err := client.Notifications.ListGroups(context.Background())
+		Expect(err).NotTo(HaveOccurred())
+		Expect(result.Subscriptions).To(ContainElement(sonar.NotificationsGroupSubscription{
+			GroupUuid:        groupUUID,
+			GroupName:        groupName,
+			NotificationType: notificationType,
+			ChannelKey:       sonar.NotificationChannelEmail,
+		}))
+
+		resp, err = client.Notifications.RemoveGroup(context.Background(), opt)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(resp.StatusCode).To(Equal(http.StatusNoContent))
+
+		result, _, err = client.Notifications.ListGroups(context.Background())
+		Expect(err).NotTo(HaveOccurred())
+		for _, sub := range result.Subscriptions {
+			Expect(sub.GroupUuid).NotTo(Equal(groupUUID))
+		}
+	})
 })
