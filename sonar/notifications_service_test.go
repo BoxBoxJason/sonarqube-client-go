@@ -234,8 +234,68 @@ func TestNotifications_Group_ValidationError(t *testing.T) {
 	_, err = client.Notifications.AddGroup(context.Background(), &NotificationsGroupOptions{Type: "security-alert-raised"})
 	require.Error(t, err)
 
-	_, err = client.Notifications.RemoveGroup(context.Background(), &NotificationsGroupOptions{GroupUuid: "g", Type: "bogus"})
+	_, err = client.Notifications.RemoveGroup(context.Background(), &NotificationsGroupOptions{GroupUuid: "g"})
 	require.Error(t, err)
+}
+
+func TestNotifications_Group_AnyTypeAndChannel(t *testing.T) {
+	// Since 2026.6 the allowed types depend on the channel, so the server is the only judge of the type.
+	for _, call := range []struct {
+		path string
+		fn   func(*Client, *NotificationsGroupOptions) (*http.Response, error)
+	}{
+		{"/notifications/add_group", func(c *Client, o *NotificationsGroupOptions) (*http.Response, error) {
+			return c.Notifications.AddGroup(context.Background(), o)
+		}},
+		{"/notifications/remove_group", func(c *Client, o *NotificationsGroupOptions) (*http.Response, error) {
+			return c.Notifications.RemoveGroup(context.Background(), o)
+		}},
+	} {
+		t.Run(call.path, func(t *testing.T) {
+			server := newTestServer(t, mockEmptyHandlerWithParams(t, http.MethodPost, call.path, http.StatusNoContent, map[string]string{
+				"groupUuid": "grp-1", "type": "custom-type", "channel": NotificationChannelBanner,
+			}))
+			client := newTestClient(t, server.URL)
+
+			resp, err := call.fn(client, &NotificationsGroupOptions{GroupUuid: "grp-1", Type: "custom-type", Channel: NotificationChannelBanner})
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusNoContent, resp.StatusCode)
+		})
+	}
+}
+
+func TestNotifications_ListGroups_AvailableTypes(t *testing.T) {
+	// Response example served by a live SonarQube Community Build 26.12 instance
+	// (api/webservices/response_example); its field names match the
+	// GroupNotificationType protobuf message of that version.
+	response := `{"availableTypes":[{"notificationType":"security-alert-raised","channelKey":"EmailNotificationChannel"},` +
+		`{"notificationType":"security-alert-raised","channelKey":"BannerChannel"}],` +
+		`"subscriptions":[{"groupUuid":"AU-TpxcA-iU5OvuD2FL7","groupName":"sonar-administrators",` +
+		`"notificationType":"security-alert-raised","channelKey":"BannerChannel"}]}`
+	server := newTestServer(t, mockHandler(t, http.MethodGet, "/notifications/list_groups", http.StatusOK, response))
+	client := newTestClient(t, server.URL)
+
+	result, _, err := client.Notifications.ListGroups(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, []NotificationsGroupNotificationType{
+		{NotificationType: NotificationGroupTypeSecurityAlertRaised, ChannelKey: NotificationChannelEmail},
+		{NotificationType: NotificationGroupTypeSecurityAlertRaised, ChannelKey: NotificationChannelBanner},
+	}, result.AvailableTypes)
+	require.Len(t, result.Subscriptions, 1)
+	assert.Equal(t, NotificationChannelBanner, result.Subscriptions[0].ChannelKey)
+}
+
+func TestNotifications_ListGroupSubscriptions_ChannelKey(t *testing.T) {
+	// Response example served by a live SonarQube Community Build 26.12 instance.
+	response := `{"groupSubscriptions":[{"groupName":"security-team","notificationType":"security-alert-raised","channelKey":"BannerChannel"}]}`
+	server := newTestServer(t, mockHandler(t, http.MethodGet, "/notifications/list_group_subscriptions", http.StatusOK, response))
+	client := newTestClient(t, server.URL)
+
+	result, _, err := client.Notifications.ListGroupSubscriptions(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, []NotificationsUserGroupSubscription{
+		{GroupName: "security-team", NotificationType: NotificationGroupTypeSecurityAlertRaised, ChannelKey: NotificationChannelBanner},
+	}, result.GroupSubscriptions)
 }
 
 func TestNotifications_ListGroups(t *testing.T) {

@@ -27,6 +27,27 @@ var (
 		"AUTOMATIC": {},
 		"NONE":      {},
 	}
+	// allowedOnboardingGetOrganizationsSort is the set of allowed values for the Sort option.
+	allowedOnboardingGetOrganizationsSort = map[string]struct{}{
+		"NAME":     {},
+		"PROGRESS": {},
+	}
+	// allowedOnboardingGetOrganizationsDirection is the set of allowed values for the Direction option.
+	allowedOnboardingGetOrganizationsDirection = map[string]struct{}{
+		"ASC":  {},
+		"DESC": {},
+	}
+)
+
+const (
+	// OnboardingDefaultEnterpriseID is the identifier of the single enterprise of a
+	// SonarQube Server instance. Pass it as EnterpriseId to get the enterprise-wide
+	// onboarding rollup (its only organization has the key "instance").
+	OnboardingDefaultEnterpriseID = "00000000-0000-4000-0000-000000000001"
+
+	// maxOnboardingOrganizationsPageSize is the largest page size accepted by
+	// GET /api/v2/onboarding/organizations.
+	maxOnboardingOrganizationsPageSize = 250
 )
 
 // -----------------------------------------------------------------------------
@@ -37,12 +58,40 @@ var (
 type OnboardingGetOverviewOptions struct {
 	// OrganizationKey is the organization key.
 	OrganizationKey string `json:"organizationKey,omitempty"`
+	// EnterpriseId is the UUID of the enterprise to roll the overview up for.
+	// On SonarQube Server, use OnboardingDefaultEnterpriseID. Since Community Build 26.12.
+	EnterpriseId string `json:"enterpriseId,omitempty"`
+}
+
+// OnboardingCoverage represents the OnboardingCoverage object of the SonarQube V2 API.
+// It is only returned for enterprise-scoped requests (EnterpriseId set).
+type OnboardingCoverage struct {
+	// OrganizationsTotal is the number of organizations of the enterprise.
+	OrganizationsTotal int64 `json:"organizationsTotal,omitempty"`
+	// OrganizationsUnavailable is the number of organizations whose data could not be read.
+	OrganizationsUnavailable int64 `json:"organizationsUnavailable,omitempty"`
+}
+
+// OnboardingAnalyzedByMode represents the AnalyzedByMode object of the SonarQube V2 API.
+type OnboardingAnalyzedByMode struct {
+	// Ci is the number of projects analyzed from a CI pipeline.
+	Ci int64 `json:"ci,omitempty"`
+	// Automatic is the number of projects analyzed by automatic analysis.
+	Automatic int64 `json:"automatic,omitempty"`
 }
 
 // OnboardingDevopsPlatformsStep represents the DevopsPlatformsStep object of the SonarQube V2 API.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type OnboardingDevopsPlatformsStep struct {
-	// Configured is the configured.
+	// Configured is the number of configured DevOps platform integrations.
 	Configured int64 `json:"configured,omitempty"`
+	// Total is the number of organizations, only set for enterprise-scoped requests.
+	// Since Community Build 26.12.
+	Total int64 `json:"total,omitempty"`
+	// ByPlatform is the split of organizations per DevOps platform, only set for
+	// enterprise-scoped requests. Since Community Build 26.12.
+	ByPlatform []OnboardingPlatformShare `json:"byPlatform,omitempty"`
 }
 
 // OnboardingRepositoriesStep represents the RepositoriesStep object of the SonarQube V2 API.
@@ -56,6 +105,8 @@ type OnboardingRepositoriesStep struct {
 }
 
 // OnboardingProjectsStep represents the ProjectsStep object of the SonarQube V2 API.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type OnboardingProjectsStep struct {
 	// Analyzed is the analyzed.
 	Analyzed int64 `json:"analyzed,omitempty"`
@@ -67,9 +118,14 @@ type OnboardingProjectsStep struct {
 	Total int64 `json:"total,omitempty"`
 	// Percent is the percent.
 	Percent float64 `json:"percent,omitempty"`
+	// AnalyzedByMode splits the analyzed projects by analysis mode. It is null when
+	// the server does not track the analysis mode. Since Community Build 26.12.
+	AnalyzedByMode *OnboardingAnalyzedByMode `json:"analyzedByMode,omitempty"`
 }
 
 // OnboardingOnboardingSteps represents the OnboardingSteps object of the SonarQube V2 API.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type OnboardingOnboardingSteps struct {
 	// DevopsPlatforms is the devops platforms.
 	DevopsPlatforms OnboardingDevopsPlatformsStep `json:"devopsPlatforms,omitzero"`
@@ -81,11 +137,15 @@ type OnboardingOnboardingSteps struct {
 
 // OnboardingOnboardingOverviewResponse represents the OnboardingOverviewResponse object of the
 // SonarQube V2 API.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type OnboardingOnboardingOverviewResponse struct {
 	// ProgressPct is the progress pct.
 	ProgressPct float64 `json:"progressPct,omitempty"`
 	// Steps is the steps.
 	Steps OnboardingOnboardingSteps `json:"steps,omitzero"`
+	// Coverage is only set for enterprise-scoped requests. Since Community Build 26.12.
+	Coverage *OnboardingCoverage `json:"coverage,omitempty"`
 }
 
 // OnboardingGetProjectsOptions contains parameters for the GetProjects method.
@@ -140,6 +200,9 @@ type OnboardingOnboardingProjectsResponse struct {
 type OnboardingGetStatisticsOptions struct {
 	// OrganizationKey is the organization key.
 	OrganizationKey string `json:"organizationKey,omitempty"`
+	// EnterpriseId is the UUID of the enterprise to roll the statistics up for.
+	// On SonarQube Server, use OnboardingDefaultEnterpriseID. Since Community Build 26.12.
+	EnterpriseId string `json:"enterpriseId,omitempty"`
 	// StartDate is the start date.
 	StartDate string `json:"startDate,omitempty"`
 	// EndDate is the end date.
@@ -187,6 +250,62 @@ type OnboardingOnboardingStatisticsResponse struct {
 	Timeline []OnboardingTimelinePoint `json:"timeline,omitempty"`
 	// DevopsPlatforms is the devops platforms.
 	DevopsPlatforms OnboardingDevopsPlatforms `json:"devopsPlatforms,omitzero"`
+	// Coverage is only set for enterprise-scoped requests. Since Community Build 26.12.
+	Coverage *OnboardingCoverage `json:"coverage,omitempty"`
+}
+
+// OnboardingGetOrganizationsOptions contains parameters for the GetOrganizations method.
+type OnboardingGetOrganizationsOptions struct {
+	// EnterpriseId is the UUID of the enterprise whose organizations are listed.
+	// This field is required. On SonarQube Server, use OnboardingDefaultEnterpriseID.
+	EnterpriseId string `json:"enterpriseId,omitempty"`
+	// Q filters organizations by name.
+	Q string `json:"q,omitempty"`
+	// Sort is the sort field. Allowed values: NAME, PROGRESS.
+	Sort string `json:"sort,omitempty"`
+	// Direction is the sort direction. Allowed values: ASC, DESC.
+	Direction string `json:"direction,omitempty"`
+	// PageIndex is the 1-based page index. Default: 1.
+	PageIndex int32 `json:"pageIndex,omitempty"`
+	// PageSize is the page size. Must be between 1 and 250. Default: 50.
+	PageSize int32 `json:"pageSize,omitempty"`
+}
+
+// OnboardingOrganizationRow represents the OnboardingOrganizationRow object of the
+// SonarQube V2 API.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
+type OnboardingOrganizationRow struct {
+	// Key is the organization key ("instance" on SonarQube Server).
+	Key string `json:"key,omitempty"`
+	// Name is the organization name.
+	Name string `json:"name,omitempty"`
+	// DevopsPlatform is the DevOps platform the organization is bound to, if any.
+	DevopsPlatform string `json:"devopsPlatform,omitempty"`
+	// Bound tells whether the organization is bound to a DevOps platform.
+	Bound bool `json:"bound,omitempty"`
+	// Availability is the availability of the organization data.
+	// Possible values: AVAILABLE, UNAVAILABLE.
+	Availability string `json:"availability,omitempty"`
+	// ProgressPct is the onboarding progress percentage. Null when unavailable.
+	ProgressPct float64 `json:"progressPct,omitempty"`
+	// Repositories is the repositories onboarding step. Null when unavailable.
+	Repositories *OnboardingRepositoriesStep `json:"repositories,omitempty"`
+	// Projects is the projects onboarding step. Null when unavailable.
+	Projects *OnboardingProjectsStep `json:"projects,omitempty"`
+}
+
+// OnboardingOrganizationsResponse represents the OnboardingOrganizationsResponse object of
+// the SonarQube V2 API.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
+type OnboardingOrganizationsResponse struct {
+	// Page is the pagination information.
+	Page PageResponseV2 `json:"page,omitzero"`
+	// Organizations is the page of organizations.
+	Organizations []OnboardingOrganizationRow `json:"organizations,omitempty"`
+	// Coverage summarizes how many organizations could be read.
+	Coverage OnboardingCoverage `json:"coverage,omitzero"`
 }
 
 // -----------------------------------------------------------------------------
@@ -220,9 +339,54 @@ func (s *OnboardingService) ValidateGetProjectsOpt(opt *OnboardingGetProjectsOpt
 	return nil
 }
 
+// ValidateGetOrganizationsOpt validates the options for the GetOrganizations method.
+func (s *OnboardingService) ValidateGetOrganizationsOpt(opt *OnboardingGetOrganizationsOptions) error {
+	if opt == nil {
+		return NewValidationError("opt", "option struct is required", ErrMissingRequired)
+	}
+
+	err := ValidateRequired(opt.EnterpriseId, "EnterpriseId")
+	if err != nil {
+		return err
+	}
+
+	err = IsValueAuthorized(opt.Sort, allowedOnboardingGetOrganizationsSort, "Sort")
+	if err != nil {
+		return err
+	}
+
+	err = IsValueAuthorized(opt.Direction, allowedOnboardingGetOrganizationsDirection, "Direction")
+	if err != nil {
+		return err
+	}
+
+	if opt.PageIndex < 0 {
+		return NewValidationError("PageIndex", "must be greater than 0", ErrOutOfRange)
+	}
+
+	if opt.PageSize < 0 || opt.PageSize > maxOnboardingOrganizationsPageSize {
+		return NewValidationError("PageSize", fmt.Sprintf("must be between 0 and %d", maxOnboardingOrganizationsPageSize), ErrOutOfRange)
+	}
+
+	return nil
+}
+
 // -----------------------------------------------------------------------------
 // Service Methods
 // -----------------------------------------------------------------------------
+
+// GetOrganizations lists the organizations of an enterprise with their onboarding progress.
+//
+// API endpoint: GET /api/v2/onboarding/organizations.
+// Available in Community Build since 26.12.
+func (s *OnboardingService) GetOrganizations(ctx context.Context, opt *OnboardingGetOrganizationsOptions) (*OnboardingOrganizationsResponse, *http.Response, error) {
+	err := s.ValidateGetOrganizationsOpt(opt)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return callV2[OnboardingOrganizationsResponse](ctx, s.client, http.MethodGet, "onboarding/organizations", opt, nil)
+}
 
 // GetOverview calls GET /api/v2/onboarding/overview.
 //

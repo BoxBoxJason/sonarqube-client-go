@@ -13,6 +13,10 @@ const (
 	HistoryEntityTypeProjectBranch = "PROJECT_BRANCH"
 	// HistoryEntityTypeApplication identifies an application entity.
 	HistoryEntityTypeApplication = "APPLICATION"
+	// HistoryEntityTypeOrganization identifies an organization entity. It is
+	// listed by the entity-scoped history endpoints since Community Build 26.12,
+	// but SonarQube Server 26.12 answers 400 "Unsupported history entity type".
+	HistoryEntityTypeOrganization = "ORGANIZATION"
 )
 
 // HistoryService handles communication with the history related methods of the
@@ -32,6 +36,7 @@ var (
 		HistoryEntityTypePortfolio:     {},
 		HistoryEntityTypeProjectBranch: {},
 		HistoryEntityTypeApplication:   {},
+		HistoryEntityTypeOrganization:  {},
 	}
 	// allowedHistorySelectionEntityTypes is the set of entity types accepted by
 	// the flattened per-project history endpoints.
@@ -191,7 +196,7 @@ type HistoryIssueCountHistoryOptions struct {
 	// This field is required.
 	EntityID string `json:"entityId"`
 	// EntityType is the entity's type. This field is required.
-	// Allowed values: PORTFOLIO, PROJECT_BRANCH, APPLICATION.
+	// Allowed values: PORTFOLIO, PROJECT_BRANCH, APPLICATION, ORGANIZATION.
 	EntityType string `json:"entityType"`
 	// StartDate is the inclusive start of the date range in ISO 8601 format.
 	// This field is required and may not be more than 1 year in the past.
@@ -230,7 +235,7 @@ type HistoryIssueCountHistoryOptions struct {
 type HistoryMeasuresHistoryOptions struct {
 	// EntityType is the type of entity to retrieve measures history for.
 	// This field is required. Allowed values: PORTFOLIO, PROJECT_BRANCH,
-	// APPLICATION.
+	// APPLICATION, ORGANIZATION.
 	EntityType string `json:"entityType"`
 	// EntityID is the UUID of the entity. This field is required.
 	EntityID string `json:"entityId"`

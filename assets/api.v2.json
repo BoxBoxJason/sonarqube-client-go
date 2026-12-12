@@ -3,7 +3,7 @@
   "info": {
     "title": "SonarQube Web API v2",
     "description": "The SonarQube API v2 is a REST API which enables you to interact with SonarQube programmatically.\nWhile not all endpoints of the former Web API are available yet, the ones available are stable and can be used in production environments.\n",
-    "version": "26.11.0.134175"
+    "version": "26.12.0.136340"
   },
   "servers": [
     {
@@ -396,6 +396,130 @@
         "x-sonar-internal": "true"
       }
     },
+    "/onboarding/ci-configuration/runs": {
+      "get": {
+        "tags": [
+          "ci-configuration-controller"
+        ],
+        "operationId": "getCiConfigurationRuns",
+        "parameters": [
+          {
+            "name": "organizationKey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiConfigurationRunsResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-sonar-internal": "true"
+      },
+      "post": {
+        "tags": [
+          "ci-configuration-controller"
+        ],
+        "operationId": "createCiConfigurationRun",
+        "parameters": [
+          {
+            "name": "organizationKey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCiConfigurationRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCiConfigurationRunResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-sonar-internal": "true"
+      }
+    },
+    "/onboarding/ci-configuration/runs/{id}/cancel": {
+      "post": {
+        "tags": [
+          "ci-configuration-controller"
+        ],
+        "operationId": "cancelCiConfigurationRun",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "organizationKey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-sonar-internal": "true"
+      }
+    },
     "/marketplace/azure/billing": {
       "post": {
         "tags": [
@@ -424,7 +548,7 @@
           "Dop Translation"
         ],
         "summary": "Provide a scoped SCM access token",
-        "description": "Provide a scoped git credential for the given project's bound DevOps Platform (GitHub or GitLab).\nGitHub credentials are short-lived and minted per call; GitLab credentials are cached in memory per\nSonarQube Server node and refreshed before expiry. Internal endpoint used by the agentic-workflows\nremediation orchestrator (SONAR-31165).\nRequires the 'Administer System' permission or trusted privileged-service authentication.\n",
+        "description": "Provide a scoped git credential for the given project's bound DevOps Platform (GitHub, GitLab,\nAzure DevOps, Bitbucket Cloud or Bitbucket Data Center). Azure DevOps and Bitbucket Data Center\ncredentials are the stored personal access token; GitHub and Bitbucket Cloud credentials are\nshort-lived and minted per call; GitLab credentials are cached in memory per\nSonarQube Server node and refreshed before expiry. Internal endpoint used by the agentic-workflows\nremediation orchestrator (SONAR-31165).\nRequires the 'Administer System' permission or trusted privileged-service authentication.\n",
         "operationId": "generateScmAccessToken",
         "parameters": [
           {
@@ -1516,6 +1640,18 @@
             }
           },
           {
+            "name": "enterpriseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          },
+          {
             "name": "startDate",
             "in": "query",
             "required": false,
@@ -1669,6 +1805,18 @@
                 "null"
               ]
             }
+          },
+          {
+            "name": "enterpriseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1683,6 +1831,311 @@
             }
           }
         }
+      }
+    },
+    "/onboarding/organizations": {
+      "get": {
+        "tags": [
+          "onboarding-controller"
+        ],
+        "operationId": "getOnboardingOrganizations",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "NAME",
+                "PROGRESS"
+              ]
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          },
+          {
+            "name": "pageIndex",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50,
+              "maximum": 250,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingOrganizationsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/onboarding/ci-configuration/status": {
+      "get": {
+        "tags": [
+          "ci-configuration-controller"
+        ],
+        "operationId": "getCiConfigurationStatus",
+        "parameters": [
+          {
+            "name": "projectKeys",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "organizationKey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiConfigurationStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-sonar-internal": "true"
+      }
+    },
+    "/onboarding/ci-configuration/runs/{id}": {
+      "get": {
+        "tags": [
+          "ci-configuration-controller"
+        ],
+        "operationId": "getCiConfigurationRun",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "organizationKey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiConfigurationRun"
+                }
+              }
+            }
+          }
+        },
+        "x-sonar-internal": "true"
+      }
+    },
+    "/onboarding/ci-configuration/runs/{id}/items": {
+      "get": {
+        "tags": [
+          "ci-configuration-controller"
+        ],
+        "operationId": "getCiConfigurationRunItems",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "organizationKey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "QUEUED",
+                  "RUNNING",
+                  "OPENED",
+                  "WOULD_OPEN",
+                  "SKIPPED",
+                  "FAILED"
+                ]
+              }
+            }
+          },
+          {
+            "name": "pageIndex",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiConfigurationItemsResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-sonar-internal": "true"
+      }
+    },
+    "/onboarding/ci-configuration/capabilities": {
+      "get": {
+        "tags": [
+          "ci-configuration-controller"
+        ],
+        "operationId": "getCiConfigurationCapabilities",
+        "parameters": [
+          {
+            "name": "organizationKey",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiConfigurationCapabilities"
+                }
+              }
+            }
+          }
+        },
+        "x-sonar-internal": "true"
       }
     },
     "/history/project-measures": {
@@ -2521,7 +2974,8 @@
               "enum": [
                 "PORTFOLIO",
                 "PROJECT_BRANCH",
-                "APPLICATION"
+                "APPLICATION",
+                "ORGANIZATION"
               ]
             }
           },
@@ -2679,7 +3133,8 @@
               "enum": [
                 "PORTFOLIO",
                 "PROJECT_BRANCH",
-                "APPLICATION"
+                "APPLICATION",
+                "ORGANIZATION"
               ]
             }
           },
@@ -2925,7 +3380,8 @@
               "enum": [
                 "PORTFOLIO",
                 "PROJECT_BRANCH",
-                "APPLICATION"
+                "APPLICATION",
+                "ORGANIZATION"
               ]
             }
           },
@@ -3196,7 +3652,8 @@
               "enum": [
                 "PORTFOLIO",
                 "PROJECT_BRANCH",
-                "APPLICATION"
+                "APPLICATION",
+                "ORGANIZATION"
               ]
             }
           },
@@ -4745,6 +5202,155 @@
           }
         }
       },
+      "CiCredential": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "PERSONAL_ACCESS_TOKEN"
+            ]
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "type"
+        ]
+      },
+      "CiRunOptions": {
+        "type": "object",
+        "properties": {
+          "triggerOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "MR",
+              "PR",
+              "MAIN",
+              "BOTH"
+            ]
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowFailure": {
+            "type": "boolean"
+          },
+          "sonarTokenVarName": {
+            "type": "string"
+          },
+          "scannerProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "jobTemplate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serverUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "skipAnalyzedProjects": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CiRunSelection": {
+        "type": "object",
+        "properties": {
+          "projectKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupPath": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "repoPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CreateCiConfigurationRunRequest": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "GITLAB",
+              "GITHUB"
+            ]
+          },
+          "dopSettingKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "selection": {
+            "$ref": "#/components/schemas/CiRunSelection"
+          },
+          "options": {
+            "$ref": "#/components/schemas/CiRunOptions"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/CiCredential"
+          }
+        },
+        "required": [
+          "credential",
+          "provider",
+          "selection"
+        ]
+      },
+      "CreateCiConfigurationRunResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
       "AzureBillingRestResponse": {
         "type": "object",
         "properties": {
@@ -5933,6 +6539,23 @@
           "total"
         ]
       },
+      "OnboardingCoverage": {
+        "type": "object",
+        "properties": {
+          "organizationsTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "organizationsUnavailable": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "organizationsTotal",
+          "organizationsUnavailable"
+        ]
+      },
       "OnboardingStatisticsResponse": {
         "type": "object",
         "properties": {
@@ -5951,6 +6574,9 @@
           },
           "devopsPlatforms": {
             "$ref": "#/components/schemas/DevopsPlatforms"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/OnboardingCoverage"
           }
         },
         "required": [
@@ -6092,12 +6718,45 @@
           "projects"
         ]
       },
+      "AnalyzedByMode": {
+        "type": "object",
+        "properties": {
+          "ci": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automatic": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "automatic",
+          "ci"
+        ]
+      },
       "DevopsPlatformsStep": {
         "type": "object",
         "properties": {
           "configured": {
             "type": "integer",
             "format": "int64"
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "byPlatform": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlatformShare"
+            }
           }
         },
         "required": [
@@ -6113,6 +6772,9 @@
           },
           "steps": {
             "$ref": "#/components/schemas/OnboardingSteps"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/OnboardingCoverage"
           }
         },
         "required": [
@@ -6170,6 +6832,9 @@
               "null"
             ],
             "format": "double"
+          },
+          "analyzedByMode": {
+            "$ref": "#/components/schemas/AnalyzedByMode"
           }
         },
         "required": [
@@ -6201,6 +6866,391 @@
         },
         "required": [
           "imported"
+        ]
+      },
+      "OnboardingOrganizationRow": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "devopsPlatform": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bound": {
+            "type": "boolean"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE"
+            ]
+          },
+          "progressPct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "repositories": {
+            "$ref": "#/components/schemas/RepositoriesStep"
+          },
+          "projects": {
+            "$ref": "#/components/schemas/ProjectsStep"
+          }
+        },
+        "required": [
+          "availability",
+          "bound",
+          "key",
+          "name"
+        ]
+      },
+      "OnboardingOrganizationsResponse": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/OnboardingProjectsPage"
+          },
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingOrganizationRow"
+            }
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/OnboardingCoverage"
+          }
+        },
+        "required": [
+          "coverage",
+          "organizations",
+          "page"
+        ]
+      },
+      "CiConfigurationProjectStatus": {
+        "type": "object",
+        "properties": {
+          "projectKey": {
+            "type": "string"
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "GITLAB",
+              "GITHUB"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "OPEN",
+              "MERGED",
+              "CLOSED",
+              "UNKNOWN"
+            ]
+          },
+          "mergeRequestUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stateSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "projectKey",
+          "state"
+        ]
+      },
+      "CiConfigurationStatusResponse": {
+        "type": "object",
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiConfigurationProjectStatus"
+            }
+          }
+        },
+        "required": [
+          "projects"
+        ]
+      },
+      "CiConfigurationRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "GITLAB",
+              "GITHUB"
+            ]
+          },
+          "dopSettingKey": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CiRunCounts"
+          },
+          "skippedByReason": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "counts",
+          "createdAt",
+          "createdBy",
+          "dopSettingKey",
+          "dryRun",
+          "id",
+          "provider",
+          "skippedByReason",
+          "status"
+        ]
+      },
+      "CiConfigurationRunsResponse": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiConfigurationRun"
+            }
+          }
+        },
+        "required": [
+          "runs"
+        ]
+      },
+      "CiRunCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "queued": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "running": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "opened": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wouldOpen": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "failed",
+          "opened",
+          "queued",
+          "running",
+          "skipped",
+          "total",
+          "wouldOpen"
+        ]
+      },
+      "CiConfigurationItem": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "projectKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "OPENED",
+              "WOULD_OPEN",
+              "SKIPPED",
+              "FAILED"
+            ]
+          },
+          "skipReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ALREADY_CONFIGURED",
+              "OTHER_CI_DETECTED",
+              "MR_ALREADY_OPEN",
+              "STAGE_NOT_IN_CI",
+              "CUSTOM_CI_CONFIG_PATH",
+              "NOT_IN_SONARQUBE",
+              "WORKFLOW_COLLISION"
+            ]
+          },
+          "mergeRequestUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "repository",
+          "status"
+        ]
+      },
+      "CiConfigurationItemsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiConfigurationItem"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/CiConfigurationPage"
+          }
+        },
+        "required": [
+          "items",
+          "page"
+        ]
+      },
+      "CiConfigurationPage": {
+        "type": "object",
+        "properties": {
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "pageIndex",
+          "pageSize",
+          "total"
+        ]
+      },
+      "CiConfigurationCapabilities": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "boolean"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GITLAB",
+                "GITHUB"
+              ]
+            }
+          }
+        },
+        "required": [
+          "providers",
+          "runs",
+          "status"
         ]
       },
       "Pagination": {

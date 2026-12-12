@@ -110,6 +110,25 @@ func TestSystem_Info(t *testing.T) {
 	assert.Equal(t, "10.0.0", result.System.Version)
 }
 
+func TestSystem_Info_ALMs(t *testing.T) {
+	handler := mockHandler(t, http.MethodGet, "/system/info", http.StatusOK, `{
+		"ALMs": {
+			"my-gitlab": "Alm:gitlab, Url:https://gitlab.example.com/api/v4",
+			"my-github": "Alm:github, Url:https://api.github.com, App Id:1, Client Id:c"
+		}
+	}`)
+	server := newTestServer(t, handler)
+	client := newTestClient(t, server.url())
+
+	result, _, err := client.System.Info(context.Background())
+
+	require.NoError(t, err)
+	assert.Equal(t, SystemInfoALMs{
+		"my-gitlab": "Alm:gitlab, Url:https://gitlab.example.com/api/v4",
+		"my-github": "Alm:github, Url:https://api.github.com, App Id:1, Client Id:c",
+	}, result.ALMs)
+}
+
 func TestSystem_Liveness(t *testing.T) {
 	handler := mockHandler(t, http.MethodGet, "/system/liveness", http.StatusNoContent, "{}")
 	server := newTestServer(t, handler)

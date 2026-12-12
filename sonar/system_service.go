@@ -131,8 +131,8 @@ type SystemInfoAgentStatus struct {
 //
 //nolint:govet,tagliatelle // Field alignment is less important than logical grouping; JSON tags match SonarQube API
 type SystemInfo struct {
-	// ALMs contains ALM integration configuration.
-	ALMs SystemInfoALMs `json:"ALMs,omitzero"`
+	// ALMs contains the configured DevOps platform (ALM) settings, keyed by setting key.
+	ALMs SystemInfoALMs `json:"ALMs,omitempty"`
 	// AgentOrchestrator contains the agent orchestrator status.
 	AgentOrchestrator SystemInfoAgentStatus `json:"Agent Orchestrator,omitzero"`
 	// AgenticAnalysis contains the agentic analysis status.
@@ -187,15 +187,11 @@ type SystemInfo struct {
 	WebLogging LoggingConfig `json:"Web Logging,omitzero"`
 }
 
-// SystemInfoALMs contains ALM integration configuration.
-//
-//nolint:tagliatelle // JSON tags match SonarQube API field names
-type SystemInfoALMs struct {
-	// GithubConfig contains GitHub configuration.
-	GithubConfig string `json:"Github Config,omitempty"`
-	// GitlabConfig contains GitLab configuration.
-	GitlabConfig string `json:"Gitlab Config,omitempty"`
-}
+// SystemInfoALMs contains the configured DevOps platform (ALM) settings.
+// Each entry is keyed by the DevOps platform setting key (as created via
+// AlmSettings), and its value is a human-readable summary such as
+// "Alm:gitlab, Url:https://gitlab.example.com/api/v4".
+type SystemInfoALMs map[string]string
 
 // SystemInfoBundled contains versions of bundled plugins.
 type SystemInfoBundled struct {

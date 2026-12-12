@@ -21,6 +21,9 @@ golangci_lint_version := v2.15.0
 # renovate: datasource=go depName=golang.org/x/vuln
 govulncheck_version := v1.10.0
 
+# The ginkgo CLI must match the ginkgo library in go.mod, so reinstall it whenever the versions differ.
+ensure_ginkgo = [ "$$(ginkgo version 2>/dev/null)" = "Ginkgo Version $(ginkgo_version:v%=%)" ] || { echo "Installing ginkgo $(ginkgo_version)..."; go install github.com/onsi/ginkgo/v2/ginkgo@$(ginkgo_version); }
+
 version := $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 build_time := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
@@ -63,12 +66,12 @@ coverage:
 
 # Run integration tests
 e2e: setup.sonar
-	@command -v ginkgo >/dev/null 2>&1 || { echo "Installing ginkgo..."; go install github.com/onsi/ginkgo/v2/ginkgo@$(ginkgo_version); }
+	@$(ensure_ginkgo)
 	SONAR_TOKEN= SONAR_URL=${endpoint} SONAR_USERNAME=${username} SONAR_PASSWORD=${password} ginkgo -r integration_testing
 
 # Run enterprise edition integration tests
 e2e.enterprise: setup.sonar.enterprise
-	@command -v ginkgo >/dev/null 2>&1 || { echo "Installing ginkgo..."; go install github.com/onsi/ginkgo/v2/ginkgo@$(ginkgo_version); }
+	@$(ensure_ginkgo)
 	SONAR_TOKEN= SONAR_URL=${enterprise_endpoint} SONAR_USERNAME=${username} SONAR_PASSWORD=${password} ginkgo -r integration_testing
 
 # Build the CLI binary to ./bin/sonar-cli.

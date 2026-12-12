@@ -117,7 +117,7 @@ type PluginInstalled struct {
 	Description string `json:"description,omitempty"`
 	// DocumentationPath is the path to documentation.
 	//
-	// Deprecated: Since 9.8.
+	// Deprecated: Since 9.8. No longer returned since 2026.6 (Community Build 26.12).
 	DocumentationPath string `json:"documentationPath,omitempty"`
 	// EditionBundled indicates if the plugin is bundled with an edition.
 	EditionBundled bool `json:"editionBundled,omitempty"`
@@ -175,7 +175,7 @@ type PluginPending struct {
 	Description string `json:"description,omitempty"`
 	// DocumentationPath is the path to documentation.
 	//
-	// Deprecated: Since 9.8.
+	// Deprecated: Since 9.8. No longer returned since 2026.6 (Community Build 26.12).
 	DocumentationPath string `json:"documentationPath,omitempty"`
 	// HomepageURL is the plugin homepage URL.
 	HomepageURL string `json:"homepageUrl,omitempty"`

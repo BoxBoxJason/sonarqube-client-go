@@ -3213,7 +3213,7 @@
           "changelog": [
             {
               "description": "Parameter \u0027projectKey\u0027 is removed. Use \u0027project\u0027 instead.",
-              "version": "2026.5"
+              "version": "2026.6"
             },
             {
               "description": "Hotspots are deprecated and replaced by security issues (software quality) and vulnerabilities (type). Please use the API of security issues / vulnerabilities instead.",
@@ -5244,15 +5244,15 @@
               "required": false,
               "internal": false,
               "possibleValues": [
+                "CREATION_DATE",
+                "SEVERITY",
+                "STATUS",
+                "FILE_LINE",
                 "CLOSE_DATE",
                 "UPDATE_DATE",
                 "TYPE_SEVERITY",
                 "HOTSPOTS",
-                "IMPACT_RANK",
-                "CREATION_DATE",
-                "SEVERITY",
-                "STATUS",
-                "FILE_LINE"
+                "IMPACT_RANK"
               ]
             },
             {
@@ -6094,7 +6094,7 @@
             },
             {
               "key": "metricKeys",
-              "description": "Comma-separated list of metric keys. Types DISTRIB are not allowed. For type DATA only new_reliability_issues, new_security_issues, new_maintainability_issues, reliability_issues, maintainability_issues, security_issues metrics are supported",
+              "description": "Comma-separated list of metric keys. Types DISTRIB are not allowed. For type DATA only maintainability_issues, new_maintainability_issues, new_reliability_issues, new_security_issues, reliability_issues, security_issues metrics are supported",
               "required": true,
               "internal": false,
               "exampleValue": "ncloc,complexity,violations",
@@ -6195,9 +6195,9 @@
               "internal": false,
               "defaultValue": "all",
               "possibleValues": [
-                "all",
                 "leaves",
-                "children"
+                "children",
+                "all"
               ]
             }
           ]
@@ -6498,6 +6498,10 @@
           "hasResponseExample": true,
           "changelog": [
             {
+              "description": "Added the \u0027sonarqube_agent_queue_jobs\u0027 metric for Hunter Agent and Remediation Agent, and the \u0027sonarqube_health_agent_orchestrator_status\u0027, \u0027sonarqube_health_vortex_status\u0027, \u0027sonarqube_health_hunter_agent_status\u0027 and \u0027sonarqube_health_remediation_agent_status\u0027 metrics",
+              "version": "2026.6"
+            },
+            {
               "description": "Added \u0027sonarqube_elasticsearch_read_only_indices_total\u0027 and \u0027sonarqube_elasticsearch_disk_usage_percent\u0027 metrics",
               "version": "2026.3"
             }
@@ -6759,6 +6763,12 @@
           "changelog": [],
           "params": [
             {
+              "key": "channel",
+              "description": "Delivery channel. Defaults to email for compatibility.",
+              "required": false,
+              "internal": false
+            },
+            {
               "key": "groupUuid",
               "description": "Group UUID",
               "required": true,
@@ -6873,6 +6883,12 @@
           "hasResponseExample": false,
           "changelog": [],
           "params": [
+            {
+              "key": "channel",
+              "description": "Delivery channel. Defaults to email for compatibility.",
+              "required": false,
+              "internal": false
+            },
             {
               "key": "groupUuid",
               "description": "Group UUID",
@@ -7994,6 +8010,10 @@
           "hasResponseExample": true,
           "changelog": [
             {
+              "description": "The field \u0027documentationPath\u0027 is no longer returned",
+              "version": "2026.6"
+            },
+            {
               "description": "The fields \u0027staticResourceFolder\u0027 and \u0027staticResources\u0027 are added. Both are omitted for a plugin that ships no static resource",
               "version": "2026.6"
             },
@@ -8066,6 +8086,10 @@
           "post": false,
           "hasResponseExample": true,
           "changelog": [
+            {
+              "description": "The field \u0027documentationPath\u0027 is no longer returned",
+              "version": "2026.6"
+            },
             {
               "description": "The \u0027documentationPath\u0027 field is deprecated",
               "version": "9.8"
@@ -9483,7 +9507,7 @@
             },
             {
               "key": "metric",
-              "description": "Condition metric.\u003cbr/\u003e Only metric of the following types are allowed:\u003cul\u003e\u003cli\u003eINT\u003c/li\u003e\u003cli\u003eMILLISEC\u003c/li\u003e\u003cli\u003eRATING\u003c/li\u003e\u003cli\u003eWORK_DUR\u003c/li\u003e\u003cli\u003eFLOAT\u003c/li\u003e\u003cli\u003ePERCENT\u003c/li\u003e\u003cli\u003eLEVEL\u003c/li\u003e\u003c/ul\u003eFollowing metrics are forbidden:\u003cul\u003e\u003cli\u003esecurity_hotspots\u003c/li\u003e\u003cli\u003ealert_status\u003c/li\u003e\u003cli\u003enew_security_hotspots\u003c/li\u003e\u003c/ul\u003e",
+              "description": "Condition metric.\u003cbr/\u003e Only metric of the following types are allowed:\u003cul\u003e\u003cli\u003eINT\u003c/li\u003e\u003cli\u003eMILLISEC\u003c/li\u003e\u003cli\u003eRATING\u003c/li\u003e\u003cli\u003eWORK_DUR\u003c/li\u003e\u003cli\u003eFLOAT\u003c/li\u003e\u003cli\u003ePERCENT\u003c/li\u003e\u003cli\u003eLEVEL\u003c/li\u003e\u003c/ul\u003eFollowing metrics are forbidden:\u003cul\u003e\u003cli\u003ealert_status\u003c/li\u003e\u003cli\u003enew_security_hotspots\u003c/li\u003e\u003cli\u003esecurity_hotspots\u003c/li\u003e\u003c/ul\u003e",
               "required": true,
               "internal": false,
               "exampleValue": "blocker_violations, vulnerabilities, new_code_smells"
@@ -10254,7 +10278,7 @@
             },
             {
               "key": "metric",
-              "description": "Condition metric.\u003cbr/\u003e Only metric of the following types are allowed:\u003cul\u003e\u003cli\u003eINT\u003c/li\u003e\u003cli\u003eMILLISEC\u003c/li\u003e\u003cli\u003eRATING\u003c/li\u003e\u003cli\u003eWORK_DUR\u003c/li\u003e\u003cli\u003eFLOAT\u003c/li\u003e\u003cli\u003ePERCENT\u003c/li\u003e\u003cli\u003eLEVEL\u003c/li\u003e\u003c/ul\u003eFollowing metrics are forbidden:\u003cul\u003e\u003cli\u003esecurity_hotspots\u003c/li\u003e\u003cli\u003ealert_status\u003c/li\u003e\u003cli\u003enew_security_hotspots\u003c/li\u003e\u003c/ul\u003e",
+              "description": "Condition metric.\u003cbr/\u003e Only metric of the following types are allowed:\u003cul\u003e\u003cli\u003eINT\u003c/li\u003e\u003cli\u003eMILLISEC\u003c/li\u003e\u003cli\u003eRATING\u003c/li\u003e\u003cli\u003eWORK_DUR\u003c/li\u003e\u003cli\u003eFLOAT\u003c/li\u003e\u003cli\u003ePERCENT\u003c/li\u003e\u003cli\u003eLEVEL\u003c/li\u003e\u003c/ul\u003eFollowing metrics are forbidden:\u003cul\u003e\u003cli\u003ealert_status\u003c/li\u003e\u003cli\u003enew_security_hotspots\u003c/li\u003e\u003cli\u003esecurity_hotspots\u003c/li\u003e\u003c/ul\u003e",
               "required": true,
               "internal": false,
               "exampleValue": "blocker_violations, vulnerabilities, new_code_smells"
@@ -10652,12 +10676,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "createdAt",
+              "exampleValue": "key",
               "possibleValues": [
-                "createdAt",
-                "name",
                 "key",
-                "updatedAt"
+                "updatedAt",
+                "createdAt",
+                "name"
               ]
             },
             {
@@ -11613,12 +11637,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "createdAt",
+              "exampleValue": "key",
               "possibleValues": [
-                "createdAt",
-                "name",
                 "key",
-                "updatedAt"
+                "updatedAt",
+                "createdAt",
+                "name"
               ]
             },
             {
@@ -13195,7 +13219,7 @@
               "description": "Comma-separated list of additional fields to be returned in the response. All the fields are returned by default, except actives.",
               "required": false,
               "internal": false,
-              "exampleValue": "status,repo",
+              "exampleValue": "deprecatedKeys,name",
               "possibleValues": [
                 "actives",
                 "cleanCodeAttribute",
@@ -13453,12 +13477,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "createdAt",
+              "exampleValue": "key",
               "possibleValues": [
-                "createdAt",
-                "name",
                 "key",
-                "updatedAt"
+                "updatedAt",
+                "createdAt",
+                "name"
               ]
             },
             {
