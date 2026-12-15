@@ -149,7 +149,7 @@ jobs:
     # secret to also exercise license-dependent behavior.
     services:
       sonarqube-enterprise:
-        image: docker.io/library/sonarqube:2026.5.6-enterprise@sha256:bb131fb4785371db2127b31c81e1198539d0329ddbf17d1d53172465da93965f
+        image: docker.io/library/sonarqube:2026.5.7-enterprise@sha256:c8f890843b9a8bdf29367f46e99b77947162961e9066bb78d7a54f8c92d5a43c
         ports:
           - 9001:9000
         env:

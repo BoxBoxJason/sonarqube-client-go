@@ -8,7 +8,7 @@ password := admin
 # renovate: datasource=docker depName=docker.io/library/sonarqube versioning=docker
 sonarqube_version := 26.12.0.136340-community
 # renovate: datasource=docker depName=docker.io/library/sonarqube versioning=docker
-sonarqube_enterprise_version := 2026.5.6-enterprise
+sonarqube_enterprise_version := 2026.5.7-enterprise
 
 # Versions of the Go tools installed on demand by the targets below.
 # Kept as annotated variables so Renovate bumps them (see renovate.json customManagers).
