@@ -17,9 +17,9 @@ gotestsum_version := v1.13.0
 # renovate: datasource=go depName=github.com/onsi/ginkgo/v2
 ginkgo_version := v2.36.0
 # renovate: datasource=go depName=github.com/golangci/golangci-lint/v2
-golangci_lint_version := v2.15.0
+golangci_lint_version := v2.16.0
 # renovate: datasource=go depName=golang.org/x/vuln
-govulncheck_version := v1.10.0
+govulncheck_version := v1.11.0
 
 # The ginkgo CLI must match the ginkgo library in go.mod, so reinstall it whenever the versions differ.
 ensure_ginkgo = [ "$$(ginkgo version 2>/dev/null)" = "Ginkgo Version $(ginkgo_version:v%=%)" ] || { echo "Installing ginkgo $(ginkgo_version)..."; go install github.com/onsi/ginkgo/v2/ginkgo@$(ginkgo_version); }
