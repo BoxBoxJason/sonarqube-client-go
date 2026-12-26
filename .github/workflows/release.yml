@@ -30,7 +30,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         id: create_release
         with:
           body: ${{ steps.git-cliff.outputs.content }}
@@ -69,6 +69,6 @@ jobs:
         run: mv "./bin/sonar-cli" "sonar-cli_${{ github.ref_name }}_${{ matrix.os }}_${{ matrix.arch }}"
 
       - name: Upload binaries
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: sonar-cli_${{ github.ref_name }}_${{ matrix.os }}_${{ matrix.arch }}

@@ -113,7 +113,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       sonarqube:
-        image: docker.io/library/sonarqube:26.12.0.136340-community@sha256:94ee8e7807f7eabc591eb00000a71d6d4e13327e631a3af0cd9b8abe2d3d6be6
+        image: docker.io/library/sonarqube:26.12.0.136340-community@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc
         ports:
           - 9000:9000
         env:
@@ -149,7 +149,7 @@ jobs:
     # secret to also exercise license-dependent behavior.
     services:
       sonarqube-enterprise:
-        image: docker.io/library/sonarqube:2026.5.7-enterprise@sha256:c8f890843b9a8bdf29367f46e99b77947162961e9066bb78d7a54f8c92d5a43c
+        image: docker.io/library/sonarqube:2026.6.0-enterprise@sha256:0e075dd8489b9d00201da2938e314e38a6b6cd1b8d2bdf093aea6eb62d1e9f0f
         ports:
           - 9001:9000
         env:
