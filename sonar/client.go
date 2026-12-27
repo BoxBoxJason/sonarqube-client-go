@@ -177,6 +177,9 @@ type ServicesV2 struct {
 	// Cag provides methods for the Context Augmentation (CAG) V2 API.
 	Cag *CagService
 
+	// Cbom provides methods for the Cryptographic Bill of Materials (CBOM) V2 API.
+	Cbom *CbomService
+
 	// Dashboards provides methods for the Dashboards V2 API.
 	Dashboards *DashboardsService
 
@@ -647,6 +650,7 @@ func initServicesV2(client *Client) {
 		Agentic:                &AgenticService{client: client},
 		Billing:                &BillingService{client: client},
 		Cag:                    &CagService{client: client},
+		Cbom:                   &CbomService{client: client},
 		Dashboards:             &DashboardsService{client: client},
 		DetectionAgent:         &DetectionAgentService{client: client},
 		LlmConnectivity:        &LlmConnectivityService{client: client},

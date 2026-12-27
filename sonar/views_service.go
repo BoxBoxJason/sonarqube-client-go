@@ -187,6 +187,7 @@ type ViewsCreateOptions struct {
 	// Description is an optional portfolio description.
 	Description string `url:"description,omitempty"`
 	// Key is the portfolio key. If not provided, it will be generated from the name.
+	// Allowed characters are alphanumeric, '-', '_' and '.', with at least one non-digit.
 	Key string `url:"key,omitempty"`
 	// Name is the portfolio name. This field is required.
 	Name string `url:"name"`

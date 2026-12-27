@@ -84,6 +84,8 @@ type ScaVulnerabilityResource struct {
 }
 
 // ScaDependencyRisk represents an issue-release pair (a vulnerability in a dependency).
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type ScaDependencyRisk struct {
 	// Key is the unique identifier for this issue-release pair.
 	Key string `json:"key,omitempty"`
@@ -99,6 +101,12 @@ type ScaDependencyRisk struct {
 	Release ScaReleaseSearchResource `json:"release,omitzero"`
 	// Vulnerability contains vulnerability details for CVE-type risks.
 	Vulnerability ScaVulnerabilityResource `json:"vulnerability,omitzero"`
+	// ReachabilityStatus explains HasReachableLocations. Empty when the risk is not a vulnerability.
+	// Possible values: REACHABLE, NOT_REACHABLE, NOT_SUPPORTED_ECOSYSTEM, NOT_SUPPORTED_TRANSITIVE,
+	// NOT_ANALYZED. Since 2026.6.
+	ReachabilityStatus string `json:"reachabilityStatus,omitempty"`
+	// HasReachableLocations tells whether the vulnerable code is reachable. Nil when unknown.
+	HasReachableLocations *bool `json:"hasReachableLocations,omitempty"`
 }
 
 // ScaDependencyRisksSearch represents the response from the issues-releases search endpoint.
@@ -110,11 +118,19 @@ type ScaDependencyRisksSearch struct {
 }
 
 // ScaReleasesSearch represents the response from the releases search endpoint.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type ScaReleasesSearch struct {
 	// Releases is the list of releases.
 	Releases []ScaReleaseSearchResource `json:"releases,omitempty"`
 	// PackageManagerCounts summarizes the number of releases per package manager.
+	// Null when IncludeFacets is false.
 	PackageManagerCounts []ScaReleasePackageManagerCount `json:"packageManagerCounts,omitempty"`
+	// LicenseCounts summarizes the number of releases per license. Null when IncludeFacets is false.
+	// Since 2026.6.
+	LicenseCounts []ScaReleaseLicenseCount `json:"licenseCounts,omitempty"`
+	// CountWithoutFilters is the number of releases without filters. Nil when IncludeFacets is false.
+	CountWithoutFilters *int32 `json:"countWithoutFilters,omitempty"`
 	// Page contains pagination information.
 	Page PageResponseV2 `json:"page,omitzero"`
 }
@@ -124,6 +140,16 @@ type ScaReleasePackageManagerCount struct {
 	// PackageManager is the package manager (e.g., npm, maven).
 	PackageManager string `json:"packageManager,omitempty"`
 	// ReleaseCount is the number of releases for this package manager.
+	ReleaseCount int32 `json:"releaseCount"`
+}
+
+// ScaReleaseLicenseCount represents the number of releases for a given license.
+type ScaReleaseLicenseCount struct {
+	// Id is the identifier of the entry.
+	Id string `json:"id,omitempty"`
+	// LicenseId is the license identifier.
+	LicenseId string `json:"licenseId,omitempty"`
+	// ReleaseCount is the number of releases for this license.
 	ReleaseCount int32 `json:"releaseCount"`
 }
 
@@ -177,14 +203,47 @@ type ScaSetEnablementOptions struct {
 	Enablement bool `json:"enablement"`
 }
 
+// ScaContainerScope identifies a container digest, as an alternative to a project. The three fields
+// must be set together. Since 2026.6.
+type ScaContainerScope struct {
+	// Organization is the organization key.
+	Organization string `json:"organization,omitempty"`
+	// ImageRepository is the canonical image repository.
+	ImageRepository string `json:"imageRepository,omitempty"`
+	// Digest is the container digest.
+	Digest string `json:"digest,omitempty"`
+}
+
+// validateScope checks that either a project key or a complete container digest scope is set.
+func (c *ScaContainerScope) validateScope(projectKey string) error {
+	if c.Organization == "" && c.ImageRepository == "" && c.Digest == "" {
+		return ValidateRequired(projectKey, "ProjectKey")
+	}
+
+	err := ValidateRequired(c.Organization, "Organization")
+	if err != nil {
+		return err
+	}
+
+	err = ValidateRequired(c.ImageRepository, "ImageRepository")
+	if err != nil {
+		return err
+	}
+
+	return ValidateRequired(c.Digest, "Digest")
+}
+
 // ScaDependencyRisksSearchOptions contains parameters for the SearchDependencyRisks method.
 //
 //nolint:govet // fieldalignment: keeping logical field grouping for readability
 type ScaDependencyRisksSearchOptions struct {
 	PaginationParamsV2
 
-	// ProjectKey is the project key. This field is required.
-	ProjectKey string `json:"projectKey"`
+	ScaContainerScope
+
+	// ProjectKey is the key of the project, application or portfolio.
+	// This field is required unless a container digest scope is set.
+	ProjectKey string `json:"projectKey,omitempty"`
 	// BranchKey filters by branch. Optional.
 	BranchKey string `json:"branchKey,omitempty"`
 	// PullRequestKey filters by pull request. Optional.
@@ -195,7 +254,7 @@ type ScaDependencyRisksSearchOptions struct {
 	Types string `json:"types,omitempty"`
 	// Severities filters by severity. Optional.
 	Severities string `json:"severities,omitempty"`
-	// PackageName filters by package name. Optional.
+	// PackageName filters by partial package name or release (e.g. 'lodash-1.4.12'). Optional.
 	PackageName string `json:"packageName,omitempty"`
 	// VulnerabilityId filters by CVE/vulnerability ID. Optional.
 	VulnerabilityId string `json:"vulnerabilityId,omitempty"`
@@ -215,6 +274,9 @@ type ScaDependencyRisksSearchOptions struct {
 	SecurityStandard string `json:"securityStandard,omitempty"`
 	// SecurityStandardCategory filters by security standard category. Optional.
 	SecurityStandardCategory string `json:"securityStandardCategory,omitempty"`
+	// SecurityStandardLevel filters by level within the security standard (e.g. 'Level 1' for OWASP
+	// ASVS). Levels are inclusive. Optional.
+	SecurityStandardLevel string `json:"securityStandardLevel,omitempty"`
 	// SecurityStandardVersion filters by security standard version. Optional.
 	SecurityStandardVersion string `json:"securityStandardVersion,omitempty"`
 	// FixedInPullRequestKey filters for issues fixed in the given pull request. Optional.
@@ -227,6 +289,13 @@ type ScaDependencyRisksSearchOptions struct {
 	Assignees []string `json:"assignees,omitempty"`
 	// Projects filters by project keys. Optional.
 	Projects []string `json:"projects,omitempty"`
+	// FixLevels filters by upstream fix difficulty and excludes the risks that are not vulnerabilities.
+	// Optional. Allowed values: SAME_PATCH, PATCH, MINOR, MAJOR, NO_FIX. Since 2026.6.
+	FixLevels []string `json:"fixLevels,omitempty"`
+	// IssueId filters by partial vulnerability ID or SPDX license ID. Optional. Since 2026.6.
+	IssueId string `json:"issueId,omitempty"`
+	// SpdxLicenseId filters by partial SPDX license ID. Optional. Since 2026.6.
+	SpdxLicenseId string `json:"spdxLicenseId,omitempty"`
 }
 
 // ScaDependencyRiskGetOptions contains parameters for the GetDependencyRisk method.
@@ -241,15 +310,24 @@ type ScaDependencyRiskGetOptions struct {
 type ScaReleasesSearchOptions struct {
 	PaginationParamsV2
 
-	// ProjectKey is the project key. This field is required.
-	ProjectKey string `json:"projectKey"`
+	ScaContainerScope
+
+	// ProjectKey is the key of the project, application or portfolio.
+	// This field is required unless a container digest scope is set.
+	ProjectKey string `json:"projectKey,omitempty"`
 	// BranchKey filters by branch. Optional.
 	BranchKey string `json:"branchKey,omitempty"`
 	// PullRequestKey filters by pull request. Optional.
 	PullRequestKey string `json:"pullRequestKey,omitempty"`
 	// PackageManagers filters by package managers. Optional.
 	PackageManagers string `json:"packageManagers,omitempty"`
-	// Q filters by package name query. Optional.
+	// Licenses filters by partial SPDX license ID. Optional. Since 2026.6.
+	Licenses []string `json:"licenses,omitempty"`
+	// IncludeFacets tells whether to compute PackageManagerCounts, LicenseCounts and
+	// CountWithoutFilters. They are always computed when Licenses is set. Optional; defaults to true.
+	// Since 2026.6.
+	IncludeFacets *bool `json:"includeFacets,omitempty"`
+	// Q filters by partial package name or release (e.g. 'lodash-1.4.12'). Optional.
 	Q string `json:"q,omitempty"`
 	// NewlyIntroduced filters for releases newly introduced vs. the target branch. Optional.
 	NewlyIntroduced *bool `json:"newlyIntroduced,omitempty"`
@@ -342,7 +420,12 @@ func (s *ScaService) ValidateSearchDependencyRisksOpt(opt *ScaDependencyRisksSea
 		return NewValidationError("opt", "option struct is required", ErrMissingRequired)
 	}
 
-	err := ValidateRequired(opt.ProjectKey, "ProjectKey")
+	err := opt.validateScope(opt.ProjectKey)
+	if err != nil {
+		return err
+	}
+
+	err = AreValuesAuthorized(opt.FixLevels, allowedScaFixLevels, "FixLevels")
 	if err != nil {
 		return err
 	}
@@ -365,7 +448,7 @@ func (s *ScaService) ValidateSearchReleasesOpt(opt *ScaReleasesSearchOptions) er
 		return NewValidationError("opt", "option struct is required", ErrMissingRequired)
 	}
 
-	err := ValidateRequired(opt.ProjectKey, "ProjectKey")
+	err := opt.validateScope(opt.ProjectKey)
 	if err != nil {
 		return err
 	}
@@ -764,6 +847,8 @@ type ScaLicensePolicyLicense struct {
 	// Policy is the policy configured for this license.
 	// Allowed values: ScaLicensePolicyDeny, ScaLicensePolicyAllow.
 	Policy string `json:"policy,omitempty"`
+	// Url is the canonical URL of the license, if known. Since 2026.6.
+	Url string `json:"url,omitempty"`
 }
 
 // ScaLicenseProfileDetails represents the response from the get license profile endpoint,
@@ -1340,6 +1425,8 @@ type ScaAnalysisResource struct {
 type ScaFeatureEnabledResult struct {
 	// Enabled indicates whether SCA is licensed and set up.
 	Enabled bool `json:"enabled"`
+	// PackageCheckEnabled indicates whether the package check is enabled. Since 2026.6.
+	PackageCheckEnabled bool `json:"packageCheckEnabled"`
 }
 
 // ScaUserResource represents a SonarQube user referenced by SCA issues-releases endpoints.
@@ -1369,6 +1456,8 @@ type ScaIssueReleaseBranch struct {
 }
 
 // ScaIssueReleaseDetails represents detailed information about an issue-release pair (dependency risk).
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type ScaIssueReleaseDetails struct {
 	Type                         string                   `json:"type,omitempty"`
 	CreatedAt                    string                   `json:"createdAt,omitempty"`
@@ -1387,6 +1476,29 @@ type ScaIssueReleaseDetails struct {
 	Vulnerability                ScaVulnerabilityResource `json:"vulnerability,omitzero"`
 	CommentCount                 int32                    `json:"commentCount"`
 	ShowIncreasedSeverityWarning bool                     `json:"showIncreasedSeverityWarning"`
+	// AcceptedLicenseVersions lists the versions of the package whose license risk was triaged.
+	// Since 2026.6.
+	AcceptedLicenseVersions []ScaAcceptedLicenseVersion `json:"acceptedLicenseVersions,omitempty"`
+	// ReachabilityStatus explains HasReachableLocations. Empty when the risk is not a vulnerability.
+	// Possible values: REACHABLE, NOT_REACHABLE, NOT_SUPPORTED_ECOSYSTEM, NOT_SUPPORTED_TRANSITIVE,
+	// NOT_ANALYZED. Since 2026.6.
+	ReachabilityStatus string `json:"reachabilityStatus,omitempty"`
+	// HasReachableLocations tells whether the vulnerable code is reachable. Nil when unknown.
+	HasReachableLocations *bool `json:"hasReachableLocations,omitempty"`
+}
+
+// ScaAcceptedLicenseVersion represents a license risk on another version of a package.
+type ScaAcceptedLicenseVersion struct {
+	// Version is the package version.
+	Version string `json:"version,omitempty"`
+	// IssueReleaseKey is the key of the dependency risk.
+	IssueReleaseKey string `json:"issueReleaseKey,omitempty"`
+	// BranchKey is the branch key.
+	BranchKey string `json:"branchKey,omitempty"`
+	// Status is the risk status. Possible values: OPEN, ACCEPT, CONFIRM, SAFE, FIXED.
+	Status string `json:"status,omitempty"`
+	// PullRequest indicates whether the branch is a pull request.
+	PullRequest bool `json:"pullRequest"`
 }
 
 // ScaIssueReleaseChangeDiff represents a single field change recorded in an issue-release
@@ -1448,6 +1560,8 @@ type ScaSelfTestResult struct {
 }
 
 // ScaReleaseResearchIssue represents a potential issue identified for a researched release.
+//
+//nolint:govet // Field alignment less important than maintaining consistent field order for readability
 type ScaReleaseResearchIssue struct {
 	Key                          string   `json:"key,omitempty"`
 	Severity                     string   `json:"severity,omitempty"`
@@ -1459,6 +1573,25 @@ type ScaReleaseResearchIssue struct {
 	SpdxLicenseId                string   `json:"spdxLicenseId,omitempty"`
 	CweIds                       []string `json:"cweIds,omitempty"`
 	ShowIncreasedSeverityWarning bool     `json:"showIncreasedSeverityWarning"`
+	// VersionOptions lists the versions the package can move to.
+	VersionOptions []ScaVersionOption `json:"versionOptions,omitempty"`
+}
+
+// ScaVersionOption represents a package version presented as an option to fix a risk.
+type ScaVersionOption struct {
+	// Version is the package version.
+	Version string `json:"version,omitempty"`
+	// FixLevel tells which vulnerabilities are fixed. Possible values: COMPLETE, PARTIAL, NONE, UNKNOWN.
+	FixLevel string `json:"fixLevel,omitempty"`
+	// DescriptionCode is the label of the version. Several options can share the same code.
+	DescriptionCode string `json:"descriptionCode,omitempty"`
+	// AlternativeReleaseSource identifies the source of a version that is not an upstream release.
+	// Since 2026.6.
+	AlternativeReleaseSource string `json:"alternativeReleaseSource,omitempty"`
+	// VulnerabilityIds is the list of vulnerabilities affecting the version.
+	VulnerabilityIds []string `json:"vulnerabilityIds,omitempty"`
+	// Prerelease indicates whether the version is a pre-release.
+	Prerelease bool `json:"prerelease"`
 }
 
 // ScaReleaseResearchEntry represents a single researched release.
@@ -1617,8 +1750,11 @@ type ScaAnalysisGetOptions struct {
 
 // ScaAllAssigneesOptions contains parameters for the GetAllAssignees method.
 type ScaAllAssigneesOptions struct {
-	// ProjectKey is the project key. This field is required.
-	ProjectKey string `json:"projectKey"`
+	ScaContainerScope
+
+	// ProjectKey is the project key.
+	// This field is required unless a container digest scope is set.
+	ProjectKey string `json:"projectKey,omitempty"`
 	// BranchKey filters by branch. Optional; if not provided, the default branch is used unless
 	// PullRequestKey is provided.
 	BranchKey string `json:"branchKey,omitempty"`
@@ -1786,7 +1922,7 @@ func (s *ScaService) ValidateAllAssigneesOpt(opt *ScaAllAssigneesOptions) error 
 		return NewValidationError("opt", "option struct is required", ErrMissingRequired)
 	}
 
-	return ValidateRequired(opt.ProjectKey, "ProjectKey")
+	return opt.validateScope(opt.ProjectKey)
 }
 
 // ValidateUpdateAssigneeOpt validates the request body for the UpdateAssignee method.

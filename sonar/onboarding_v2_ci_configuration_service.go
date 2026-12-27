@@ -437,7 +437,7 @@ func (s *OnboardingService) ValidateCreateCiConfigurationRunOpt(opt *OnboardingC
 // available and which CI providers are supported.
 //
 // API endpoint: GET /api/v2/onboarding/ci-configuration/capabilities.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) GetCiConfigurationCapabilities(ctx context.Context, opt *OnboardingCiConfigurationOptions) (*OnboardingCiConfigurationCapabilities, *http.Response, error) {
 	return callV2[OnboardingCiConfigurationCapabilities](ctx, s.client, http.MethodGet, onboardingCiConfigurationPath+"/capabilities", opt, nil)
 }
@@ -446,7 +446,7 @@ func (s *OnboardingService) GetCiConfigurationCapabilities(ctx context.Context, 
 // pull request that adds a SonarQube analysis to its CI.
 //
 // API endpoint: GET /api/v2/onboarding/ci-configuration/status.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) GetCiConfigurationStatus(ctx context.Context, opt *OnboardingGetCiConfigurationStatusOptions) (*OnboardingCiConfigurationStatusResponse, *http.Response, error) {
 	err := s.ValidateGetCiConfigurationStatusOpt(opt)
 	if err != nil {
@@ -461,7 +461,7 @@ func (s *OnboardingService) GetCiConfigurationStatus(ctx context.Context, opt *O
 // OnboardingCiConfigurationCapabilities.Runs).
 //
 // API endpoint: GET /api/v2/onboarding/ci-configuration/runs.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) ListCiConfigurationRuns(ctx context.Context, opt *OnboardingListCiConfigurationRunsOptions) (*OnboardingCiConfigurationRunsResponse, *http.Response, error) {
 	err := s.ValidateListCiConfigurationRunsOpt(opt)
 	if err != nil {
@@ -477,7 +477,7 @@ func (s *OnboardingService) ListCiConfigurationRuns(ctx context.Context, opt *On
 // OnboardingCiConfigurationCapabilities.Runs).
 //
 // API endpoint: POST /api/v2/onboarding/ci-configuration/runs.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) CreateCiConfigurationRun(ctx context.Context, opt *OnboardingCreateCiConfigurationRunOptions) (*OnboardingCreateCiConfigurationRunResponse, *http.Response, error) {
 	err := s.ValidateCreateCiConfigurationRunOpt(opt)
 	if err != nil {
@@ -494,7 +494,7 @@ func (s *OnboardingService) CreateCiConfigurationRun(ctx context.Context, opt *O
 // OnboardingCiConfigurationCapabilities.Runs).
 //
 // API endpoint: GET /api/v2/onboarding/ci-configuration/runs/{id}.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) GetCiConfigurationRun(ctx context.Context, opt *OnboardingCiConfigurationRunOptions) (*OnboardingCiConfigurationRun, *http.Response, error) {
 	err := s.ValidateCiConfigurationRunOpt(opt)
 	if err != nil {
@@ -514,7 +514,7 @@ func (s *OnboardingService) GetCiConfigurationRun(ctx context.Context, opt *Onbo
 // OnboardingCiConfigurationCapabilities.Runs).
 //
 // API endpoint: POST /api/v2/onboarding/ci-configuration/runs/{id}/cancel.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) CancelCiConfigurationRun(ctx context.Context, opt *OnboardingCiConfigurationRunOptions) (*http.Response, error) {
 	err := s.ValidateCiConfigurationRunOpt(opt)
 	if err != nil {
@@ -539,7 +539,7 @@ func (s *OnboardingService) CancelCiConfigurationRun(ctx context.Context, opt *O
 // OnboardingCiConfigurationCapabilities.Runs).
 //
 // API endpoint: GET /api/v2/onboarding/ci-configuration/runs/{id}/items.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) ListCiConfigurationRunItems(ctx context.Context, opt *OnboardingListCiConfigurationRunItemsOptions) (*OnboardingCiConfigurationItemsResponse, *http.Response, error) {
 	err := s.ValidateListCiConfigurationRunItemsOpt(opt)
 	if err != nil {

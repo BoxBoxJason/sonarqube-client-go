@@ -12,6 +12,7 @@
           "internal": true,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "NO_CONTENT",
           "changelog": [
             {
               "description": "Bitbucket Cloud support was added",
@@ -1709,6 +1710,7 @@
           "internal": false,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "BINARY",
           "changelog": [
             {
               "description": "The web service is no longer internal",
@@ -2594,21 +2596,39 @@
         },
         {
           "key": "pause",
-          "description": "Requests pause of Compute Engine workers. Requires the system administration permission or system passcode (see sonar.web.systemPasscode in sonar.properties).",
+          "description": "Requests pause of Compute Engine workers. Requires the system administration permission.",
           "since": "7.2",
           "internal": true,
           "post": true,
           "hasResponseExample": false,
-          "changelog": []
+          "changelog": [
+            {
+              "description": "System passcode is no longer supported, the system administration permission is now required.",
+              "version": "2026.6"
+            },
+            {
+              "description": "System passcode is no longer supported, the system administration permission is now required.",
+              "version": "26.10"
+            }
+          ]
         },
         {
           "key": "resume",
-          "description": "Resumes pause of Compute Engine workers. Requires the system administration permission or system passcode (see sonar.web.systemPasscode in sonar.properties).",
+          "description": "Resumes pause of Compute Engine workers. Requires the system administration permission.",
           "since": "7.2",
           "internal": true,
           "post": true,
           "hasResponseExample": false,
-          "changelog": []
+          "changelog": [
+            {
+              "description": "System passcode is no longer supported, the system administration permission is now required.",
+              "version": "2026.6"
+            },
+            {
+              "description": "System passcode is no longer supported, the system administration permission is now required.",
+              "version": "26.10"
+            }
+          ]
         },
         {
           "key": "set_worker_count",
@@ -4286,6 +4306,10 @@
           "hasResponseExample": true,
           "changelog": [
             {
+              "description": "Parameter \u0027projectKey\u0027 is removed. Use \u0027project\u0027 instead.",
+              "version": "2026.6"
+            },
+            {
               "description": "Hotspots are deprecated and replaced by security issues (software quality) and vulnerabilities (type). Please use the API of security issues / vulnerabilities instead.",
               "version": "2026.4"
             },
@@ -4388,7 +4412,7 @@
             },
             {
               "key": "onlyMine",
-              "description": "If \u0027projectKey\u0027 is provided, returns only Security Hotspots assigned to the current user",
+              "description": "If \u0027project\u0027 is provided, returns only Security Hotspots assigned to the current user",
               "required": false,
               "internal": false,
               "possibleValues": [
@@ -4486,9 +4510,7 @@
               "description": "Key of the project or application. This parameter is required unless hotspots is provided.",
               "required": false,
               "internal": false,
-              "exampleValue": "my_project",
-              "deprecatedKey": "projectKey",
-              "deprecatedKeySince": "10.2"
+              "exampleValue": "my_project"
             },
             {
               "key": "ps",
@@ -6373,15 +6395,15 @@
               "required": false,
               "internal": false,
               "possibleValues": [
-                "CLOSE_DATE",
-                "UPDATE_DATE",
                 "TYPE_SEVERITY",
                 "HOTSPOTS",
                 "IMPACT_RANK",
                 "CREATION_DATE",
                 "SEVERITY",
                 "STATUS",
-                "FILE_LINE"
+                "FILE_LINE",
+                "CLOSE_DATE",
+                "UPDATE_DATE"
               ]
             },
             {
@@ -6865,12 +6887,16 @@
       "actions": [
         {
           "key": "component",
-          "description": "Return component with specified measures.\u003cbr\u003eRequires one of the following permissions:\u003cul\u003e\u003cli\u003e\u0027Browse\u0027 on the project of the specified component\u003c/li\u003e\u003cli\u003e\u0027Execute Analysis\u0027 on the project of the specified component\u003c/li\u003e\u003c/ul\u003e",
+          "description": "Return component with specified measures.\u003cbr\u003eRequires one of the following permissions:\u003cul\u003e\u003cli\u003e\u0027Browse\u0027 on the project of the specified component\u003c/li\u003e\u003cli\u003e\u0027Execute Analysis\u0027 on the project of the specified component\u003c/li\u003e\u003c/ul\u003eFor copied components, \u0027Browse\u0027 permission is also required on the original project.\u003cbr\u003eFor applications, \u0027Browse\u0027 permission is also required on all child projects.",
           "since": "5.4",
           "internal": false,
           "post": false,
           "hasResponseExample": true,
           "changelog": [
+            {
+              "description": "Requests without the required permissions now return HTTP 404 instead of HTTP 403. Copied components additionally require \u0027Browse\u0027 permission on the original project. Applications additionally require \u0027Browse\u0027 permission on all child projects, including when accessing with \u0027Execute Analysis\u0027 permission.",
+              "version": "2026.6"
+            },
             {
               "description": "The following SCA metrics are available on licensed enterprise/datacenter editions with SCA enabled: \u0027sca_rating_licensing\u0027, \u0027sca_rating_vulnerability\u0027, \u0027sca_rating_any_issue\u0027, \u0027sca_severity_licensing\u0027, \u0027sca_severity_vulnerability\u0027, \u0027sca_severity_any_issue\u0027, \u0027sca_count_any_issue\u0027, \u0027new_sca_rating_licensing\u0027, \u0027new_sca_rating_vulnerability\u0027, \u0027new_sca_rating_any_issue\u0027, \u0027new_sca_severity_licensing\u0027, \u0027new_sca_severity_vulnerability\u0027, \u0027new_sca_severity_any_issue\u0027, \u0027new_sca_count_any_issue\u0027",
               "version": "2025.4"
@@ -7030,12 +7056,16 @@
         },
         {
           "key": "component_tree",
-          "description": "Navigate through components based on the chosen strategy with specified measures.\u003cbr\u003eRequires the following permission: \u0027Browse\u0027 on the specified project.\u003cbr\u003eFor applications, it also requires \u0027Browse\u0027 permission on its child projects. \u003cbr\u003eWhen limiting search with the q parameter, directories are not returned.",
+          "description": "Navigate through components based on the chosen strategy with specified measures.\u003cbr\u003eRequires the following permission: \u0027Browse\u0027 on the specified project.\u003cbr\u003eFor applications, it also requires \u0027Browse\u0027 permission on its child projects. \u003cbr\u003eFor copied components, it also requires \u0027Browse\u0027 permission on the original project. \u003cbr\u003eWhen limiting search with the q parameter, directories are not returned.",
           "since": "5.4",
           "internal": false,
           "post": false,
           "hasResponseExample": true,
           "changelog": [
+            {
+              "description": "Copied base components require \u0027Browse\u0027 permission on the original project; otherwise, HTTP 404 is returned.",
+              "version": "2026.6"
+            },
             {
               "description": "The following SCA metrics are available on licensed enterprise/datacenter editions with SCA enabled: \u0027sca_rating_licensing\u0027, \u0027sca_rating_vulnerability\u0027, \u0027sca_rating_any_issue\u0027, \u0027sca_severity_licensing\u0027, \u0027sca_severity_vulnerability\u0027, \u0027sca_severity_any_issue\u0027, \u0027sca_count_any_issue\u0027, \u0027new_sca_rating_licensing\u0027, \u0027new_sca_rating_vulnerability\u0027, \u0027new_sca_rating_any_issue\u0027, \u0027new_sca_severity_licensing\u0027, \u0027new_sca_severity_vulnerability\u0027, \u0027new_sca_severity_any_issue\u0027, \u0027new_sca_count_any_issue\u0027",
               "version": "2025.4"
@@ -7215,7 +7245,7 @@
             },
             {
               "key": "metricKeys",
-              "description": "Comma-separated list of metric keys. Types DISTRIB are not allowed. For type DATA only new_maintainability_issues, reliability_issues, maintainability_issues, security_issues, new_reliability_issues, new_security_issues metrics are supported",
+              "description": "Comma-separated list of metric keys. Types DISTRIB are not allowed. For type DATA only maintainability_issues, new_maintainability_issues, new_reliability_issues, new_security_issues, reliability_issues, security_issues metrics are supported",
               "required": true,
               "internal": false,
               "exampleValue": "ncloc,complexity,violations",
@@ -7418,12 +7448,16 @@
         },
         {
           "key": "search_history",
-          "description": "Search measures history of a component.\u003cbr\u003eMeasures are ordered chronologically.\u003cbr\u003ePagination applies to the number of measures for each metric.\u003cbr\u003eRequires the following permission: \u0027Browse\u0027 on the specified component. \u003cbr\u003eFor applications, it also requires \u0027Browse\u0027 permission on its child projects.",
+          "description": "Search measures history of a component.\u003cbr\u003eMeasures are ordered chronologically.\u003cbr\u003ePagination applies to the number of measures for each metric.\u003cbr\u003eRequires the following permission: \u0027Browse\u0027 on the specified component. \u003cbr\u003eFor applications, it also requires \u0027Browse\u0027 permission on its child projects. \u003cbr\u003eFor copied components, it also requires \u0027Browse\u0027 permission on the original project.",
           "since": "6.3",
           "internal": false,
           "post": false,
           "hasResponseExample": true,
           "changelog": [
+            {
+              "description": "Copied components require \u0027Browse\u0027 permission on the original project; otherwise, HTTP 404 is returned.",
+              "version": "2026.6"
+            },
             {
               "description": "The following SCA metrics are available on licensed enterprise/datacenter editions with SCA enabled: \u0027sca_rating_licensing\u0027, \u0027sca_rating_vulnerability\u0027, \u0027sca_rating_any_issue\u0027, \u0027sca_severity_licensing\u0027, \u0027sca_severity_vulnerability\u0027, \u0027sca_severity_any_issue\u0027, \u0027sca_count_any_issue\u0027, \u0027new_sca_rating_licensing\u0027, \u0027new_sca_rating_vulnerability\u0027, \u0027new_sca_rating_any_issue\u0027, \u0027new_sca_severity_licensing\u0027, \u0027new_sca_severity_vulnerability\u0027, \u0027new_sca_severity_any_issue\u0027, \u0027new_sca_count_any_issue\u0027",
               "version": "2025.4"
@@ -7618,6 +7652,10 @@
           "hasResponseExample": true,
           "changelog": [
             {
+              "description": "Added the \u0027sonarqube_agent_queue_jobs\u0027 metric for Hunter Agent and Remediation Agent, and the \u0027sonarqube_health_agent_orchestrator_status\u0027, \u0027sonarqube_health_vortex_status\u0027, \u0027sonarqube_health_hunter_agent_status\u0027 and \u0027sonarqube_health_remediation_agent_status\u0027 metrics",
+              "version": "2026.6"
+            },
+            {
               "description": "Added \u0027sonarqube_elasticsearch_read_only_indices_total\u0027 and \u0027sonarqube_elasticsearch_disk_usage_percent\u0027 metrics",
               "version": "2026.3"
             }
@@ -7720,11 +7758,11 @@
     {
       "path": "api/new_code_periods",
       "since": "8.0",
-      "description": "Manage \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.5/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e.",
+      "description": "Manage \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.6/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e.",
       "actions": [
         {
           "key": "list",
-          "description": "Lists the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.5/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e for all branches in a project.\u003cbr\u003eRequires the permission to browse the project",
+          "description": "Lists the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.6/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e for all branches in a project.\u003cbr\u003eRequires the permission to browse the project",
           "since": "8.0",
           "internal": false,
           "post": false,
@@ -7741,7 +7779,7 @@
         },
         {
           "key": "set",
-          "description": "Updates the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.5/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e on different levels:\u003cbr\u003e\u003cul\u003e\u003cli\u003eNot providing a project key and a branch key will update the default value at global level. Existing projects or branches having a specific new code definition will not be impacted\u003c/li\u003e\u003cli\u003eProject key must be provided to update the value for a project\u003c/li\u003e\u003cli\u003eBoth project and branch keys must be provided to update the value for a branch\u003c/li\u003e\u003c/ul\u003eRequires one of the following permissions: \u003cul\u003e\u003cli\u003e\u0027Administer System\u0027 to change the global setting\u003c/li\u003e\u003cli\u003e\u0027Administer\u0027 rights on the specified project to change the project setting\u003c/li\u003e\u003c/ul\u003e",
+          "description": "Updates the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.6/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e on different levels:\u003cbr\u003e\u003cul\u003e\u003cli\u003eNot providing a project key and a branch key will update the default value at global level. Existing projects or branches having a specific new code definition will not be impacted\u003c/li\u003e\u003cli\u003eProject key must be provided to update the value for a project\u003c/li\u003e\u003cli\u003eBoth project and branch keys must be provided to update the value for a branch\u003c/li\u003e\u003c/ul\u003eRequires one of the following permissions: \u003cul\u003e\u003cli\u003e\u0027Administer System\u0027 to change the global setting\u003c/li\u003e\u003cli\u003e\u0027Administer\u0027 rights on the specified project to change the project setting\u003c/li\u003e\u003c/ul\u003e",
           "since": "8.0",
           "internal": false,
           "post": true,
@@ -7776,7 +7814,7 @@
         },
         {
           "key": "show",
-          "description": "Shows the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.5/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e.\u003cbr\u003e If the component requested doesn\u0027t exist or if no new code definition is set for it, a value is inherited from the project or from the global setting.Requires one of the following permissions if a component is specified: \u003cul\u003e\u003cli\u003e\u0027Administer\u0027 rights on the specified component\u003c/li\u003e\u003cli\u003e\u0027Execute analysis\u0027 rights on the specified component\u003c/li\u003e\u003c/ul\u003e",
+          "description": "Shows the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.6/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e.\u003cbr\u003e If the component requested doesn\u0027t exist or if no new code definition is set for it, a value is inherited from the project or from the global setting.Requires one of the following permissions if a component is specified: \u003cul\u003e\u003cli\u003e\u0027Administer\u0027 rights on the specified component\u003c/li\u003e\u003cli\u003e\u0027Execute analysis\u0027 rights on the specified component\u003c/li\u003e\u003c/ul\u003e",
           "since": "8.0",
           "internal": false,
           "post": false,
@@ -7799,7 +7837,7 @@
         },
         {
           "key": "unset",
-          "description": "Unsets the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.5/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e for a branch, project or global. It requires the inherited New Code Definition to be compatible with the Clean as You Code methodology, and one of the following permissions: \u003cul\u003e\u003cli\u003e\u0027Administer System\u0027 to change the global setting\u003c/li\u003e\u003cli\u003e\u0027Administer\u0027 rights for a specified component\u003c/li\u003e\u003c/ul\u003e",
+          "description": "Unsets the \u003ca href\u003d\"https://docs.sonarsource.com/sonarqube-server/2026.6/project-administration/configuring-new-code-calculation#setting-specific-new-code-definition-for-project\" target\u003d\"_blank\" rel\u003d\"noopener noreferrer\"\u003enew code definition\u003c/a\u003e for a branch, project or global. It requires the inherited New Code Definition to be compatible with the Clean as You Code methodology, and one of the following permissions: \u003cul\u003e\u003cli\u003e\u0027Administer System\u0027 to change the global setting\u003c/li\u003e\u003cli\u003e\u0027Administer\u0027 rights for a specified component\u003c/li\u003e\u003c/ul\u003e",
           "since": "8.0",
           "internal": false,
           "post": true,
@@ -7878,6 +7916,16 @@
           "hasResponseExample": false,
           "changelog": [],
           "params": [
+            {
+              "key": "channel",
+              "description": "Delivery channel. Defaults to email for compatibility.",
+              "required": false,
+              "internal": false,
+              "possibleValues": [
+                "EmailNotificationChannel",
+                "BannerChannel"
+              ]
+            },
             {
               "key": "groupUuid",
               "description": "Group UUID",
@@ -7997,6 +8045,16 @@
           "changelog": [],
           "params": [
             {
+              "key": "channel",
+              "description": "Delivery channel. Defaults to email for compatibility.",
+              "required": false,
+              "internal": false,
+              "possibleValues": [
+                "EmailNotificationChannel",
+                "BannerChannel"
+              ]
+            },
+            {
               "key": "groupUuid",
               "description": "Group UUID",
               "required": true,
@@ -8030,6 +8088,10 @@
           "hasResponseExample": false,
           "changelog": [
             {
+              "description": "Parameter \u0027groupName\u0027 no longer accepts \u0027Anyone\u0027, which is not a recognized group name anymore.",
+              "version": "2026.6"
+            },
+            {
               "description": "Parameter \u0027groupId\u0027 is removed. Use \u0027groupName\u0027 instead.",
               "version": "10.0"
             },
@@ -8041,7 +8103,7 @@
           "params": [
             {
               "key": "groupName",
-              "description": "Group name or \u0027anyone\u0027 (case insensitive)",
+              "description": "Group name",
               "required": true,
               "internal": false,
               "exampleValue": "sonar-administrators"
@@ -8077,6 +8139,10 @@
           "hasResponseExample": false,
           "changelog": [
             {
+              "description": "Parameter \u0027groupName\u0027 no longer accepts \u0027Anyone\u0027, which is not a recognized group name anymore.",
+              "version": "2026.6"
+            },
+            {
               "description": "Parameter \u0027groupId\u0027 is removed. Use \u0027groupName\u0027 instead.",
               "version": "10.0"
             },
@@ -8088,7 +8154,7 @@
           "params": [
             {
               "key": "groupName",
-              "description": "Group name or \u0027anyone\u0027 (case insensitive)",
+              "description": "Group name",
               "required": true,
               "internal": false,
               "exampleValue": "sonar-administrators"
@@ -8514,6 +8580,10 @@
           "hasResponseExample": false,
           "changelog": [
             {
+              "description": "Parameter \u0027groupName\u0027 no longer accepts \u0027Anyone\u0027, which is not a recognized group name anymore.",
+              "version": "2026.6"
+            },
+            {
               "description": "Parameter \u0027groupId\u0027 is removed. Use \u0027groupName\u0027 instead.",
               "version": "10.0"
             },
@@ -8525,7 +8595,7 @@
           "params": [
             {
               "key": "groupName",
-              "description": "Group name or \u0027anyone\u0027 (case insensitive)",
+              "description": "Group name",
               "required": true,
               "internal": false,
               "exampleValue": "sonar-administrators"
@@ -8561,6 +8631,10 @@
           "hasResponseExample": false,
           "changelog": [
             {
+              "description": "Parameter \u0027groupName\u0027 no longer accepts \u0027Anyone\u0027, which is not a recognized group name anymore.",
+              "version": "2026.6"
+            },
+            {
               "description": "Parameter \u0027groupId\u0027 is removed. Use \u0027groupName\u0027 instead.",
               "version": "10.0"
             },
@@ -8572,7 +8646,7 @@
           "params": [
             {
               "key": "groupName",
-              "description": "Group name or \u0027anyone\u0027 (case insensitive)",
+              "description": "Group name",
               "required": true,
               "internal": false,
               "exampleValue": "sonar-administrators"
@@ -9073,6 +9147,7 @@
           "internal": true,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "BINARY",
           "changelog": [
             {
               "description": "Parameter \u0027acceptCompressions\u0027 removed",
@@ -9114,6 +9189,14 @@
           "post": false,
           "hasResponseExample": true,
           "changelog": [
+            {
+              "description": "The field \u0027documentationPath\u0027 is no longer returned",
+              "version": "2026.6"
+            },
+            {
+              "description": "The fields \u0027staticResourceFolder\u0027 and \u0027staticResources\u0027 are added. Both are omitted for a plugin that ships no static resource",
+              "version": "2026.6"
+            },
             {
               "description": "The response field \u0027requiredForLanguages\u0027 is added for plugins that support it",
               "version": "10.4"
@@ -9183,6 +9266,10 @@
           "post": false,
           "hasResponseExample": true,
           "changelog": [
+            {
+              "description": "The field \u0027documentationPath\u0027 is no longer returned",
+              "version": "2026.6"
+            },
             {
               "description": "The \u0027documentationPath\u0027 field is deprecated",
               "version": "9.8"
@@ -10257,7 +10344,12 @@
           "internal": false,
           "post": true,
           "hasResponseExample": false,
-          "changelog": [],
+          "changelog": [
+            {
+              "description": "Returns HTTP 404 instead of HTTP 403 when the user lacks both \u0027Administer\u0027 permission on the project and \u0027Administer System\u0027 permission.",
+              "version": "2026.6"
+            }
+          ],
           "params": [
             {
               "key": "project",
@@ -10679,6 +10771,7 @@
           "internal": true,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "NO_CONTENT",
           "changelog": [],
           "params": [
             {
@@ -12113,12 +12206,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "name",
+              "exampleValue": "key",
               "possibleValues": [
-                "name",
                 "key",
                 "updatedAt",
-                "createdAt"
+                "createdAt",
+                "name"
               ]
             },
             {
@@ -12303,6 +12396,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -12380,6 +12474,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -12464,6 +12559,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -12557,6 +12653,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -12634,6 +12731,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -12763,6 +12861,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -12917,6 +13016,7 @@
                 "css",
                 "dart",
                 "dataweave",
+                "delphi",
                 "docker",
                 "flex",
                 "githubactions",
@@ -13263,12 +13363,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "name",
+              "exampleValue": "key",
               "possibleValues": [
-                "name",
                 "key",
                 "updatedAt",
-                "createdAt"
+                "createdAt",
+                "name"
               ]
             },
             {
@@ -13433,6 +13533,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -13495,6 +13596,7 @@
                 "css",
                 "dart",
                 "dataweave",
+                "delphi",
                 "docker",
                 "flex",
                 "githubactions",
@@ -13619,6 +13721,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -13786,6 +13889,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -13863,6 +13967,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -13947,6 +14052,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -14091,6 +14197,7 @@
                 "css",
                 "dart",
                 "dataweave",
+                "delphi",
                 "docker",
                 "flex",
                 "githubactions",
@@ -14197,6 +14304,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -14309,6 +14417,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -14421,6 +14530,7 @@
                 "vbnet",
                 "postgres",
                 "cloudformation",
+                "delphi",
                 "c",
                 "go",
                 "kotlin",
@@ -14493,6 +14603,7 @@
           "internal": true,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "BINARY",
           "changelog": [],
           "params": [
             {
@@ -15147,7 +15258,7 @@
               "description": "Comma-separated list of additional fields to be returned in the response. All the fields are returned by default, except actives.",
               "required": false,
               "internal": false,
-              "exampleValue": "htmlDesc,langName",
+              "exampleValue": "isExternal,scope",
               "possibleValues": [
                 "actives",
                 "cleanCodeAttribute",
@@ -15405,12 +15516,12 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "name",
+              "exampleValue": "key",
               "possibleValues": [
-                "name",
                 "key",
                 "updatedAt",
-                "createdAt"
+                "createdAt",
+                "name"
               ]
             },
             {
@@ -15888,7 +15999,12 @@
           "internal": true,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "BINARY",
           "changelog": [
+            {
+              "description": "Add owaspLlmTop10-2026 value to \u0027standards\u0027 parameter",
+              "version": "2026.6"
+            },
             {
               "description": "Added optional \u0027standards\u0027 param",
               "version": "17 Jun 2025"
@@ -15925,6 +16041,10 @@
           "post": false,
           "hasResponseExample": true,
           "changelog": [
+            {
+              "description": "Add OWASP Top 10 for LLM Applications 2026 report",
+              "version": "2026.6"
+            },
             {
               "description": "Add cra value to \u0027standard\u0027 parameter",
               "version": "2026.5"
@@ -16610,6 +16730,7 @@
           "internal": true,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "NO_CONTENT",
           "changelog": [
             {
               "description": "The endpoint doesn\u0027t log an error anymore when the liveness check fails. The failed HTTP status code changed from 500 to 503.",
@@ -16690,12 +16811,17 @@
         },
         {
           "key": "status",
-          "description": "Get state information about SonarQube.\u003cp\u003estatus: the running status \u003cul\u003e \u003cli\u003eSTARTING: SonarQube Web Server is up and serving some Web Services (eg. api/system/status) but initialization is still ongoing\u003c/li\u003e \u003cli\u003eUP: SonarQube instance is up and running\u003c/li\u003e \u003cli\u003eDOWN: SonarQube instance is up but not running because migration has failed (refer to WS /api/system/migrate_db for details) or some other reason (check logs).\u003c/li\u003e \u003cli\u003eRESTARTING: SonarQube instance is still up but a restart has been requested (refer to WS /api/system/restart for details).\u003c/li\u003e \u003cli\u003eDB_MIGRATION_NEEDED: database migration is required. DB migration can be started using WS /api/system/migrate_db.\u003c/li\u003e \u003cli\u003eDB_MIGRATION_RUNNING: DB migration is running (refer to WS /api/system/migrate_db for details)\u003c/li\u003e \u003c/ul\u003e\u003c/p\u003e",
+          "description": "Get state information about SonarQube.\u003cp\u003estatus: the running status \u003cul\u003e \u003cli\u003eSTARTING: SonarQube Web Server is up and serving some Web Services (eg. api/system/status) but initialization is still ongoing, or Elasticsearch cluster health is not GREEN or YELLOW\u003c/li\u003e \u003cli\u003eUP: SonarQube instance is up and running and Elasticsearch cluster health is GREEN or YELLOW\u003c/li\u003e \u003cli\u003eDOWN: SonarQube instance is up but not running because migration has failed (refer to WS /api/system/migrate_db for details) or some other reason (check logs).\u003c/li\u003e \u003cli\u003eRESTARTING: SonarQube instance is still up but a restart has been requested (refer to WS /api/system/restart for details).\u003c/li\u003e \u003cli\u003eDB_MIGRATION_NEEDED: database migration is required. DB migration can be started using WS /api/system/migrate_db.\u003c/li\u003e \u003cli\u003eDB_MIGRATION_RUNNING: DB migration is running (refer to WS /api/system/migrate_db for details)\u003c/li\u003e \u003c/ul\u003e\u003c/p\u003e",
           "since": "5.2",
           "internal": false,
           "post": false,
           "hasResponseExample": true,
-          "changelog": []
+          "changelog": [
+            {
+              "description": "Status UP requires Elasticsearch cluster to be healthy While Elasticsearch is unreachable, the status is STARTING.",
+              "version": "2026.6"
+            }
+          ]
         },
         {
           "key": "upgrades",
@@ -17303,6 +17429,10 @@
           "hasResponseExample": true,
           "changelog": [
             {
+              "description": "The password is now validated against the password policy when a user is created or reactivated, like it already was for \u0027api/users/change_password\u0027: at least 12 characters, with at least one uppercase character, one lowercase character, one digit and one special character. A password that does not comply is rejected with HTTP 400. The same applies to POST api/v2/users-management/users",
+              "version": "2026.6"
+            },
+            {
               "description": "Deprecated. Use POST api/v2/users-management/users instead",
               "version": "10.4"
             },
@@ -17357,10 +17487,10 @@
             },
             {
               "key": "password",
-              "description": "User password. Only mandatory when creating local user, otherwise it should not be set",
+              "description": "User password. Only mandatory when creating local user, otherwise it should not be set. The password needs to fulfill the following requirements: at least 12 characters and contain at least one uppercase character, one lowercase character, one digit and one special character.",
               "required": false,
               "internal": false,
-              "exampleValue": "mypassword"
+              "exampleValue": "My_Passw0rd%"
             },
             {
               "key": "scmAccount",
@@ -18121,6 +18251,10 @@
           "hasResponseExample": false,
           "changelog": [
             {
+              "description": "Parameter \u0027key\u0027 no longer accepts \u0027:\u0027 as it is reserved for portfolio references",
+              "version": "2026.6"
+            },
+            {
               "description": "This web service can\u0027t create applications. Use \u0027applications/create\u0027 instead",
               "version": "9.3"
             },
@@ -18155,7 +18289,7 @@
             },
             {
               "key": "key",
-              "description": "Key for the new portfolio. A suitable key will be generated if not provided",
+              "description": "Key for the new portfolio. Allowed characters are alphanumeric, \u0027-\u0027, \u0027_\u0027 and \u0027.\u0027, with at least one non-digit. A suitable key will be generated if not provided",
               "required": false,
               "internal": false,
               "maximumLength": 400
@@ -19272,6 +19406,7 @@
           "internal": true,
           "post": false,
           "hasResponseExample": false,
+          "contentType": "NO_CONTENT",
           "changelog": []
         }
       ]

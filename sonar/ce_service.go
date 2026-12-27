@@ -769,7 +769,8 @@ func (s *CeService) Info(ctx context.Context) (*CeInfo, *http.Response, error) {
 }
 
 // Pause requests pause of Compute Engine workers.
-// Requires the system administration permission or system passcode.
+// Requires the system administration permission. The system passcode is no longer accepted since
+// 2026.6 (Community Build 26.10).
 //
 // API endpoint: POST /api/ce/pause.
 // Since: 7.2.
@@ -788,7 +789,8 @@ func (s *CeService) Pause(ctx context.Context) (*http.Response, error) {
 }
 
 // Resume resumes pause of Compute Engine workers.
-// Requires the system administration permission or system passcode.
+// Requires the system administration permission. The system passcode is no longer accepted since
+// 2026.6 (Community Build 26.10).
 //
 // API endpoint: POST /api/ce/resume.
 // Since: 7.2.

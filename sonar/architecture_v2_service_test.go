@@ -616,6 +616,25 @@ func TestArchitectureService_StoreAnalysis(t *testing.T) {
 	assert.Equal(t, "analysis-123", *result)
 }
 
+func TestArchitectureService_StoreAnalysis_EmptyResponse(t *testing.T) {
+	server := newTestServer(t, mockEmptyHandler(t, http.MethodPost, "/v2/architecture/analysis", http.StatusAccepted))
+	client := newTestClient(t, server.URL)
+
+	result, resp, err := client.V2.Architecture.StoreAnalysis(context.Background(), &ArchitectureStoreAnalysisOptions{CeTaskId: "ce-1"})
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusAccepted, resp.StatusCode)
+	require.NotNil(t, result)
+	assert.Empty(t, *result)
+}
+
+func TestArchitectureService_StoreAnalysis_InvalidResponse(t *testing.T) {
+	server := newTestServer(t, mockHandler(t, http.MethodPost, "/v2/architecture/analysis", http.StatusCreated, map[string]any{"id": "x"}))
+	client := newTestClient(t, server.URL)
+
+	_, _, err := client.V2.Architecture.StoreAnalysis(context.Background(), &ArchitectureStoreAnalysisOptions{CeTaskId: "ce-1"})
+	assert.Error(t, err)
+}
+
 func TestArchitectureService_StoreAnalysis_ValidationError(t *testing.T) {
 	client := newLocalhostClient(t)
 

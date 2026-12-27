@@ -14,7 +14,7 @@ type OnboardingService struct {
 	client *Client
 }
 
-//nolint:gochecknoglobals // constant sets of allowed values
+//nolint:gochecknoglobals,goconst // constant sets of allowed values
 var (
 	// allowedOnboardingGetProjectsScanStatus is the set of allowed values for the corresponding option.
 	allowedOnboardingGetProjectsScanStatus = map[string]struct{}{
@@ -378,7 +378,7 @@ func (s *OnboardingService) ValidateGetOrganizationsOpt(opt *OnboardingGetOrgani
 // GetOrganizations lists the organizations of an enterprise with their onboarding progress.
 //
 // API endpoint: GET /api/v2/onboarding/organizations.
-// Available in Community Build since 26.12.
+// Available in Community Build since 26.12 and Enterprise Edition since 2026.6.
 func (s *OnboardingService) GetOrganizations(ctx context.Context, opt *OnboardingGetOrganizationsOptions) (*OnboardingOrganizationsResponse, *http.Response, error) {
 	err := s.ValidateGetOrganizationsOpt(opt)
 	if err != nil {

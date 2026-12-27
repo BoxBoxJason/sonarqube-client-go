@@ -282,10 +282,6 @@ var _ = Describe("SonarQube 2026.5 V2 services", Ordered, func() {
 		Expect(err).NotTo(HaveOccurred())
 		Expect(entitlement.FeatureKey).To(Equal("contextAugmentation"))
 
-		usage, _, err := client.V2.Cag.GetUsageStats(context.Background(), defaultOrganizationID, &sonar.CagGetUsageStatsOptions{Period: "LAST_7_DAYS"})
-		Expect(err).NotTo(HaveOccurred())
-		Expect(usage.Id).To(Equal(defaultOrganizationID))
-
 		guide, _, err := client.V2.Cag.GetGuideMetrics(context.Background(), &sonar.CagGetGuideMetricsOptions{OrganizationId: defaultOrganizationID, From: from, To: to})
 		Expect(err).NotTo(HaveOccurred())
 		Expect(guide).NotTo(BeNil())

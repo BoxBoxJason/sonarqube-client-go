@@ -99,10 +99,10 @@ type SecurityReportsDownloadOptions struct {
 	// Standards is the list of standards to include in the report. If
 	// omitted, all standards are included. Optional.
 	//
-	// Unlike Show, this endpoint only supports a subset of the standards
-	// accepted by allowedSecurityStandards: live-verified, only
-	// "sonarsourceSecurity", "casa", and "owaspMasvs-v2" are accepted here -
-	// every other standard (including "owaspTop10") fails with 400
+	// The accepted standards differ from the ones of Show: live-verified, only
+	// "sonarsourceSecurity", "casa", "owaspMasvs-v2", "cra" and
+	// "owaspLlmTop10-2026" (since 2026.6) are accepted here - every other
+	// standard (including "owaspTop10") fails with 400
 	// {"errors":[{"msg":"Standard '<standard>' is not supported"}]}.
 	Standards []string `url:"standards,omitempty,comma"`
 }
@@ -135,10 +135,11 @@ var allowedSecurityStandards = map[string]struct{}{
 	"owaspMasvs-v2":       {},
 	"owaspLlmTop10":       {},
 	"owaspMobileTop10":    {},
+	"cra":                 {},
 }
 
-// allowedSecurityReportDownloadStandards is the subset of
-// allowedSecurityStandards actually accepted by the download endpoint.
+// allowedSecurityReportDownloadStandards is the set of standards accepted by
+// the download endpoint.
 // Live-verified: every other standard, including "owaspTop10" (the most
 // commonly expected one), fails with 400 "Standard '<standard>' is not
 // supported" on download, despite being valid for Show.
@@ -148,6 +149,8 @@ var allowedSecurityReportDownloadStandards = map[string]struct{}{
 	"sonarsourceSecurity": {},
 	"casa":                {},
 	"owaspMasvs-v2":       {},
+	"owaspLlmTop10-2026":  {},
+	"cra":                 {},
 }
 
 // -----------------------------------------------------------------------------

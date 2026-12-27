@@ -74,7 +74,7 @@ type ArchitectureListBoundaryDescriptorsOptions struct {
 	PageIndex int32 `json:"pageIndex,omitempty"`
 	// PageSize number of items per page. Set to 0 to return only the total count without any items
 	// (useful for counting).
-	// Minimum value: 0. Default: 50.
+	// Must be between 0 and 1000. Default: 50.
 	PageSize int32 `json:"pageSize,omitempty"`
 }
 
@@ -153,6 +153,12 @@ type ArchitectureOrganizationArchitectureComponentMetadata struct {
 	// MatchedExitPoints keys of the component's exit points that are used by a project
 	// relationship.
 	MatchedExitPoints []string `json:"matchedExitPoints,omitempty"`
+	// UnmatchedEntryPoints keys of the component's entry points that are not the target of any
+	// project relationship. Since 2026.6.
+	UnmatchedEntryPoints []string `json:"unmatchedEntryPoints,omitempty"`
+	// MatchedEntryPoints keys of the component's entry points that are the target of a project
+	// relationship. Since 2026.6.
+	MatchedEntryPoints []string `json:"matchedEntryPoints,omitempty"`
 }
 
 // ArchitectureOrganizationArchitectureComponent represents the OrganizationArchitectureComponent
@@ -311,7 +317,7 @@ type ArchitectureListProjectRelationshipsOptions struct {
 	PageIndex int32 `json:"pageIndex,omitempty"`
 	// PageSize number of items per page. Set to 0 to return only the total count without any items
 	// (useful for counting).
-	// Minimum value: 0. Default: 50.
+	// Must be between 0 and 1000. Default: 50.
 	PageSize int32 `json:"pageSize,omitempty"`
 }
 

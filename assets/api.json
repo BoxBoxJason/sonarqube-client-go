@@ -5244,15 +5244,15 @@
               "required": false,
               "internal": false,
               "possibleValues": [
-                "CREATION_DATE",
-                "SEVERITY",
-                "STATUS",
-                "FILE_LINE",
                 "CLOSE_DATE",
-                "UPDATE_DATE",
-                "TYPE_SEVERITY",
+                "FILE_LINE",
+                "STATUS",
+                "SEVERITY",
+                "CREATION_DATE",
+                "IMPACT_RANK",
                 "HOTSPOTS",
-                "IMPACT_RANK"
+                "TYPE_SEVERITY",
+                "UPDATE_DATE"
               ]
             },
             {
@@ -6195,8 +6195,8 @@
               "internal": false,
               "defaultValue": "all",
               "possibleValues": [
-                "leaves",
                 "children",
+                "leaves",
                 "all"
               ]
             }
@@ -10676,11 +10676,11 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "key",
+              "exampleValue": "createdAt",
               "possibleValues": [
-                "key",
-                "updatedAt",
                 "createdAt",
+                "updatedAt",
+                "key",
                 "name"
               ]
             },
@@ -11637,11 +11637,11 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "key",
+              "exampleValue": "createdAt",
               "possibleValues": [
-                "key",
-                "updatedAt",
                 "createdAt",
+                "updatedAt",
+                "key",
                 "name"
               ]
             },
@@ -13219,7 +13219,7 @@
               "description": "Comma-separated list of additional fields to be returned in the response. All the fields are returned by default, except actives.",
               "required": false,
               "internal": false,
-              "exampleValue": "deprecatedKeys,name",
+              "exampleValue": "tags,langName",
               "possibleValues": [
                 "actives",
                 "cleanCodeAttribute",
@@ -13477,11 +13477,11 @@
               "description": "Sort field",
               "required": false,
               "internal": false,
-              "exampleValue": "key",
+              "exampleValue": "createdAt",
               "possibleValues": [
-                "key",
-                "updatedAt",
                 "createdAt",
+                "updatedAt",
+                "key",
                 "name"
               ]
             },
