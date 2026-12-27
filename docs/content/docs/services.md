@@ -160,6 +160,7 @@ The V2 services are grouped under `client.V2`. They are available in the Go SDK 
 | `client.V2.Agentic` | [`AgenticService`](https://pkg.go.dev/github.com/boxboxjason/sonarqube-client-go/v2/sonar#AgenticService) |
 | `client.V2.Billing` | [`BillingService`](https://pkg.go.dev/github.com/boxboxjason/sonarqube-client-go/v2/sonar#BillingService) |
 | `client.V2.Cag` | [`CagService`](https://pkg.go.dev/github.com/boxboxjason/sonarqube-client-go/v2/sonar#CagService) |
+| `client.V2.Cbom` | [`CbomService`](https://pkg.go.dev/github.com/boxboxjason/sonarqube-client-go/v2/sonar#CbomService) |
 | `client.V2.Dashboards` | [`DashboardsService`](https://pkg.go.dev/github.com/boxboxjason/sonarqube-client-go/v2/sonar#DashboardsService) |
 | `client.V2.DetectionAgent` | [`DetectionAgentService`](https://pkg.go.dev/github.com/boxboxjason/sonarqube-client-go/v2/sonar#DetectionAgentService) |
 | `client.V2.LlmConnectivity` | [`LlmConnectivityService`](https://pkg.go.dev/github.com/boxboxjason/sonarqube-client-go/v2/sonar#LlmConnectivityService) |

@@ -161,6 +161,18 @@ func TestDopTranslationV2_Configurations(t *testing.T) {
 		run, _, err := client.V2.DopTranslation.StartGitlabSynchronizationRun(ctx)
 		require.NoError(t, err)
 		assert.Equal(t, "run", run.Id)
+
+		server = newTestServer(t, mockHandler(t, http.MethodGet, "/v2/dop-translation/gitlab-synchronization-runs/status", http.StatusOK,
+			`{"enabled":true,"lastSync":{"status":"FAILED","startedAt":1798346208057,"finishedAt":1798346208150,"executionTimeMs":93,"errorMessage":"boom"}}`))
+		client = newTestClient(t, server.URL)
+
+		status, _, err := client.V2.DopTranslation.GetGitlabSynchronizationStatus(ctx)
+		require.NoError(t, err)
+		assert.True(t, status.Enabled)
+		assert.Nil(t, status.NextSync)
+		require.NotNil(t, status.LastSync)
+		assert.Equal(t, "FAILED", status.LastSync.Status)
+		assert.Equal(t, int64(93), status.LastSync.ExecutionTimeMs)
 	})
 }
 

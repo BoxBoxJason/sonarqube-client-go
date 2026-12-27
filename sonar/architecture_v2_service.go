@@ -3,6 +3,7 @@ package sonar
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -520,6 +521,8 @@ func (s *ArchitectureService) ValidateIntendedOpt(opt *ArchitectureIntendedOptio
 
 // GetIntendedArchitecture exports the intended architecture defined for a project.
 //
+// Deprecated: Use ListProjectIntendedArchitectures. Since 2026.6.
+//
 // API endpoint: GET /api/v2/architecture/intended.
 // Enterprise Edition only.
 func (s *ArchitectureService) GetIntendedArchitecture(ctx context.Context, opt *ArchitectureIntendedOptions) ([]ArchitectureIntendedItem, *http.Response, error) {
@@ -796,6 +799,21 @@ type ArchitectureProjectConfiguration struct {
 	BoundaryDescriptors []string `json:"boundaryDescriptors,omitempty"`
 	// Directives is the list of directive identifiers applied to the project.
 	Directives []string `json:"directives,omitempty"`
+	// Assertions is the list of organization assertions, serialized to the analyzer JSON format.
+	// Since 2026.6.
+	Assertions []string `json:"assertions,omitempty"`
+	// ScannerProperties is the list of properties the scanner passes to the analyzer.
+	ScannerProperties []ArchitectureScannerProperty `json:"scannerProperties,omitempty"`
+}
+
+// ArchitectureScannerProperty is a property the scanner passes to the architecture analyzer.
+type ArchitectureScannerProperty struct {
+	// Key is the property key, without the "sonar.architecture.scanner." prefix.
+	Key string `json:"key,omitempty"`
+	// Type is the value type. Possible values: BOOLEAN, STRING.
+	Type string `json:"type,omitempty"`
+	// Value is the property value, always as a string.
+	Value string `json:"value,omitempty"`
 }
 
 // ArchitectureProjectConfigurationsOptions contains parameters for the
@@ -822,9 +840,24 @@ func (s *ArchitectureService) GetProjectConfigurations(ctx context.Context, opt 
 
 // ArchitectureSnapshotMeasures holds the aggregated architecture measures of a snapshot.
 type ArchitectureSnapshotMeasures struct {
+	// Coverage is the coverage percentage. Nil when not recorded. Since 2026.6.
+	//
+	// Deprecated: Use CoveredArtifacts and TotalArtifacts.
+	Coverage *float64 `json:"coverage,omitempty"`
+	// CoveredArtifacts is the number of artifacts covered by architecture models. Nil when not
+	// recorded. Since 2026.6.
+	CoveredArtifacts *int32 `json:"coveredArtifacts,omitempty"`
+	// TotalArtifacts is the number of analyzed artifacts. Nil when not recorded. Since 2026.6.
+	TotalArtifacts *int32 `json:"totalArtifacts,omitempty"`
+	// NumAssertions is the number of assertion violations. Since 2026.6.
+	NumAssertions string `json:"numAssertions,omitempty"`
 	// ArchitectureCoverage is the fraction of the graph covered by the intended architecture.
+	//
+	// Deprecated: Use CoveredArtifacts and TotalArtifacts. Since 2026.6.
 	ArchitectureCoverage string `json:"architectureCoverage,omitempty"`
 	// ArchitectureCoverageSummary is a human-readable coverage summary.
+	//
+	// Deprecated: The server deprecates this field without a replacement. Since 2026.6.
 	ArchitectureCoverageSummary string `json:"architectureCoverageSummary,omitempty"`
 	// NumStructuralDirectives is the number of structural directives.
 	NumStructuralDirectives string `json:"numStructuralDirectives,omitempty"`
@@ -963,6 +996,8 @@ type ArchitectureStructureNode struct {
 	Kind string `json:"kind,omitempty"`
 	// MappedKind is the node kind mapped to a canonical taxonomy, if any.
 	MappedKind string `json:"mappedKind,omitempty"`
+	// Separator joins the key of this node to the name of a child to build the child key.
+	Separator string `json:"separator,omitempty"`
 	// Edges is the list of outgoing edges.
 	Edges []ArchitectureStructureEdge `json:"edges,omitempty"`
 	// Nodes is the list of nested child nodes.
@@ -1020,6 +1055,8 @@ func (s *ArchitectureService) ValidateStructureOpt(opt *ArchitectureStructureOpt
 
 // GetStructure returns the structure graph(s) for a branch and language ecosystem.
 //
+// Deprecated: Use GetCurrentArchitectures. Since 2026.6.
+//
 // API endpoint: GET /api/v2/architecture/structure.
 // Enterprise Edition only.
 func (s *ArchitectureService) GetStructure(ctx context.Context, opt *ArchitectureStructureOptions) ([]ArchitectureStructureGraph, *http.Response, error) {
@@ -1055,15 +1092,9 @@ type ArchitectureStoreAnalysisOptions struct {
 	CeTaskId string `json:"ceTaskId,omitempty"`
 }
 
-// architectureStoreAnalysisResponse is a defined string type (rather than a bare
-// string) used solely to decode the StoreAnalysis response body. As with
-// architectureFileGraphResponse above, this keeps client.Do on its default
-// JSON-decode path (Accept: application/json) instead of the *string/text/plain
-// special case, matching the endpoint's declared "application/json" string payload.
-type architectureStoreAnalysisResponse string
-
-// StoreAnalysis stores architecture analysis data and returns the created
-// analysis identifier as reported by the server.
+// StoreAnalysis stores architecture analysis data and returns the response of the
+// server, which is empty since 2026.6. The server processes the data asynchronously
+// and does not report processing failures.
 //
 // API endpoint: POST /api/v2/architecture/analysis.
 // Enterprise Edition only.
@@ -1077,16 +1108,25 @@ func (s *ArchitectureService) StoreAnalysis(ctx context.Context, opt *Architectu
 		return nil, nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	var result architectureStoreAnalysisResponse
+	var body bytes.Buffer
 
-	resp, err := s.client.Do(req, &result)
+	resp, err := s.client.Do(req, &body)
 	if err != nil {
 		return nil, resp, err
 	}
 
-	strResult := string(result)
+	result := new(string)
 
-	return &strResult, resp, nil
+	if len(bytes.TrimSpace(body.Bytes())) == 0 {
+		return result, resp, nil
+	}
+
+	err = json.Unmarshal(body.Bytes(), result)
+	if err != nil {
+		return nil, resp, fmt.Errorf("failed to decode architecture analysis response: %w", err)
+	}
+
+	return result, resp, nil
 }
 
 // ArchitectureScannerDataUpload is returned by InitiateScannerDataUpload and

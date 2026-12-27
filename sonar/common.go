@@ -35,6 +35,8 @@ const (
 	LanguageCSS = "css"
 	// LanguageDataWeave is the language key for DataWeave.
 	LanguageDataWeave = "dataweave"
+	// LanguageDelphi is the language key for Delphi.
+	LanguageDelphi = "delphi"
 	// LanguageDocker is the language key for Docker.
 	LanguageDocker = "docker"
 	// LanguageFlex is the language key for Flex.
@@ -224,6 +226,7 @@ var (
 		LanguageCloudFormation:       {},
 		LanguageCS:                   {},
 		LanguageCSS:                  {},
+		LanguageDelphi:               {},
 		LanguageDocker:               {},
 		LanguageFlex:                 {},
 		LanguageGithubActions:        {},

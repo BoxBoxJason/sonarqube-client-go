@@ -133,6 +133,8 @@ type UsersCreateOptionsV2 struct {
 	// This field is required. Maximum 200 characters.
 	Name string `json:"name"`
 	// Password is the user's password. Only required when creating a local user.
+	// Since 2026.6 (Community Build 26.12), it must have at least 12 characters, with an uppercase
+	// character, a lowercase character, a digit and a special character.
 	Password string `json:"password,omitempty"`
 	// ScmAccounts is the list of SCM accounts.
 	ScmAccounts []string `json:"scmAccounts,omitempty"`

@@ -26,23 +26,6 @@ func TestCagService_GetEntitlement_ValidationError(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestCagService_GetUsageStats(t *testing.T) {
-	server := newTestServer(t, mockHandler(t, http.MethodGet, "/v2/cag/cag-usage-stats/test-id", http.StatusOK, map[string]any{}))
-	client := newTestClient(t, server.url())
-
-	result, resp, err := client.V2.Cag.GetUsageStats(context.Background(), "test-id", &CagGetUsageStatsOptions{Period: "LAST_DAY"})
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-	assert.NotNil(t, result)
-}
-
-func TestCagService_GetUsageStats_ValidationError(t *testing.T) {
-	client := newLocalhostClient(t)
-
-	_, _, err := client.V2.Cag.GetUsageStats(context.Background(), "", nil)
-	require.Error(t, err)
-}
-
 func TestCagService_GetGuideMetrics(t *testing.T) {
 	server := newTestServer(t, mockHandler(t, http.MethodGet, "/v2/cag/impact/guide-metrics", http.StatusOK, map[string]any{}))
 	client := newTestClient(t, server.url())

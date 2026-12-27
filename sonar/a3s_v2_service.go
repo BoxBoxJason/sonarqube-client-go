@@ -38,6 +38,11 @@ var (
 		A3sValueStandard: {},
 		"DEEP":           {},
 	}
+	// allowedA3sInternalContextModes is the set of allowed values for the InternalContextMode option.
+	allowedA3sInternalContextModes = map[string]struct{}{
+		"AUTO":     {},
+		"DISABLED": {},
+	}
 	// allowedA3sCreatePrivateAnalysisFileScope is the set of allowed values for the corresponding option.
 	allowedA3sCreatePrivateAnalysisFileScope = map[string]struct{}{
 		"MAIN": {},
@@ -229,6 +234,8 @@ type A3sCreatePublicAnalysisOptions struct {
 	Files []A3sPublicAnalysisFile `json:"files,omitempty"`
 	// AnalysisDepth is the analysis depth. Allowed values: STANDARD, DEEP.
 	AnalysisDepth string `json:"analysisDepth,omitempty"`
+	// InternalContextMode is the internal context mode. Allowed values: AUTO, DISABLED. Since 2026.6.
+	InternalContextMode string `json:"internalContextMode,omitempty"`
 }
 
 // A3sTextRange represents a SonarQube V2 API object.
@@ -417,6 +424,8 @@ type A3sCreatePrivateAnalysisOptions struct {
 	Files []A3sPrivateAnalysisFile `json:"files,omitempty"`
 	// AnalysisDepth is the analysis depth. Allowed values: STANDARD, DEEP.
 	AnalysisDepth string `json:"analysisDepth,omitempty"`
+	// InternalContextMode is the internal context mode. Allowed values: AUTO, DISABLED. Since 2026.6.
+	InternalContextMode string `json:"internalContextMode,omitempty"`
 }
 
 // -----------------------------------------------------------------------------
@@ -496,7 +505,7 @@ func (s *A3sService) ValidateCreatePublicAnalysisOpt(opt *A3sCreatePublicAnalysi
 		return err
 	}
 
-	return nil
+	return IsValueAuthorized(opt.InternalContextMode, allowedA3sInternalContextModes, "InternalContextMode")
 }
 
 // ValidateCreatePublicContextOpt validates the options for the CreatePublicContext method.
@@ -568,7 +577,7 @@ func (s *A3sService) ValidateCreatePrivateAnalysisOpt(opt *A3sCreatePrivateAnaly
 		return err
 	}
 
-	return nil
+	return IsValueAuthorized(opt.InternalContextMode, allowedA3sInternalContextModes, "InternalContextMode")
 }
 
 // -----------------------------------------------------------------------------

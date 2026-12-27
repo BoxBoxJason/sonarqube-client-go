@@ -14,27 +14,23 @@ type CagService struct {
 	client *Client
 }
 
-//nolint:gochecknoglobals // constant sets of allowed values
+//nolint:gochecknoglobals,goconst // constant sets of allowed values
 var (
-	// allowedCagGetUsageStatsPeriod is the set of allowed values for the corresponding option.
-	allowedCagGetUsageStatsPeriod = map[string]struct{}{
-		"LAST_DAY":     {},
-		"LAST_7_DAYS":  {},
-		"LAST_30_DAYS": {},
-	}
 	// allowedCagRecordImpactEventEventType is the set of allowed values for the corresponding option.
 	allowedCagRecordImpactEventEventType = map[string]struct{}{
-		"NAVIGATION":            {},
-		"OUTPUT_COMPRESSION":    {},
-		"OUTPUT_RESTORE":        {},
-		"GUIDELINES":            {},
-		"DEPENDENCY_CHECK":      {},
-		"INTENDED_ARCHITECTURE": {},
+		"NAVIGATION":               {},
+		"OUTPUT_COMPRESSION":       {},
+		"OUTPUT_RESTORE":           {},
+		"GUIDELINES":               {},
+		"DEPENDENCY_CHECK":         {},
+		"ARCHITECTURE_CONSTRAINTS": {},
+		"INTENDED_ARCHITECTURE":    {},
 	}
 	// allowedCagRecordImpactEventTransport is the set of allowed values for the corresponding option.
 	allowedCagRecordImpactEventTransport = map[string]struct{}{
 		"MCP": {},
 		"CLI": {},
+		"ASC": {},
 	}
 )
 
@@ -72,43 +68,14 @@ type CagCagEntitlement struct {
 	Reason string `json:"reason,omitempty"`
 }
 
-// CagGetUsageStatsOptions contains parameters for the GetUsageStats method.
-type CagGetUsageStatsOptions struct {
-	// Period for the usage statistics. This field is required. Allowed values: LAST_DAY,
-	// LAST_7_DAYS, LAST_30_DAYS.
-	Period string `json:"period"`
-}
-
-// CagProjectCagUsageCount represents a SonarQube V2 API object.
-//
-// CAG tool call count for a project.
-type CagProjectCagUsageCount struct {
-	// Identifier of the project; an opaque string on SonarQube Server, a UUID string on SonarQube
-	// Cloud.
-	Id string `json:"id,omitempty"`
-	// Name the project name.
-	Name string `json:"name,omitempty"`
-	// ToolCallCount number of CAG tool calls for the project over the requested period.
-	ToolCallCount int64 `json:"toolCallCount,omitempty"`
-}
-
-// CagCagUsageStats represents a SonarQube V2 API object.
-//
-// CAG tool usage statistics for an organization.
-type CagCagUsageStats struct {
-	// Id the organization ID these statistics are about.
-	Id string `json:"id,omitempty"`
-	// Projects all projects with their CAG tool call count, ordered by tool call count descending.
-	Projects []CagProjectCagUsageCount `json:"projects,omitempty"`
-}
-
 // CagGetGuideMetricsOptions contains parameters for the GetGuideMetrics method.
 type CagGetGuideMetricsOptions struct {
 	// OrganizationId UUID v4 of the organization. This field is required.
 	OrganizationId string `json:"organizationId"`
 	// From inclusive start of the calendar date range (YYYY-MM-DD, UTC). This field is required.
 	From string `json:"from"`
-	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. This
+	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. The range
+	// spans at most 13 months. This
 	// field is required.
 	To string `json:"to"`
 }
@@ -136,7 +103,8 @@ type CagGetProjectActivityOptions struct {
 	OrganizationId string `json:"organizationId"`
 	// From inclusive start of the calendar date range (YYYY-MM-DD, UTC). This field is required.
 	From string `json:"from"`
-	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. This
+	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. The range
+	// spans at most 13 months. This
 	// field is required.
 	To string `json:"to"`
 }
@@ -195,7 +163,8 @@ type CagGetProjectImpactOptions struct {
 	OrganizationId string `json:"organizationId"`
 	// From inclusive start of the calendar date range (YYYY-MM-DD, UTC). This field is required.
 	From string `json:"from"`
-	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. This
+	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. The range
+	// spans at most 13 months. This
 	// field is required.
 	To string `json:"to"`
 	// PageIndex page to retrieve, 1-based. Defaults to 1.
@@ -271,7 +240,8 @@ type CagGetVerifyMetricsOptions struct {
 	OrganizationId string `json:"organizationId"`
 	// From inclusive start of the calendar date range (YYYY-MM-DD, UTC). This field is required.
 	From string `json:"from"`
-	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. This
+	// To inclusive end of the calendar date range (YYYY-MM-DD, UTC). Must not precede from. The range
+	// spans at most 13 months. This
 	// field is required.
 	To string `json:"to"`
 }
@@ -307,24 +277,26 @@ type CagRecordImpactEventOptions struct {
 	ProjectId string `json:"projectId"`
 	// InvocationId invocation identifier. Natural deduplication key. This field is required.
 	InvocationId string `json:"invocationId"`
-	// CagInstanceId shared by all calls from the same CAG instance (MCP server or CLI daemon).
-	// This field is required.
+	// CagInstanceId shared by all calls from the same CAG instance (MCP server, CLI daemon
+	// or native ASC host). This field is required.
 	CagInstanceId string `json:"cagInstanceId"`
 	// EventType is the event type. This field is required. Allowed values: NAVIGATION,
-	// OUTPUT_COMPRESSION, OUTPUT_RESTORE, GUIDELINES, DEPENDENCY_CHECK, INTENDED_ARCHITECTURE.
+	// OUTPUT_COMPRESSION, OUTPUT_RESTORE, GUIDELINES, DEPENDENCY_CHECK, ARCHITECTURE_CONSTRAINTS
+	// (since 2026.6) and its legacy alias INTENDED_ARCHITECTURE.
 	EventType string `json:"eventType"`
 	// EventVersion payload schema version. Only 1 is supported. This field is required.
 	EventVersion int32 `json:"eventVersion"`
 	// Success true when the call completed successfully. This field is required.
 	Success bool `json:"success"`
-	// Transport is the transport. This field is required. Allowed values: MCP, CLI.
+	// Transport is the transport. This field is required. Allowed values: MCP, CLI,
+	// ASC (since 2026.6).
 	Transport string `json:"transport"`
 	// BranchName git branch at invocation time. Optional.
 	BranchName string `json:"branchName,omitempty"`
 	// Payload event-specific fields. Schema is selected by (eventType, eventVersion). See
 	// NavigationPayloadV1, OutputCompressionPayloadV1, OutputRestorePayloadV1,
-	// GuidelinesPayloadV1, DependencyCheckPayloadV1, IntendedArchitecturePayloadV1. This field is
-	// required.
+	// GuidelinesPayloadV1, DependencyCheckPayloadV1, ArchitectureConstraintsPayloadV1. This
+	// field is required.
 	Payload map[string]any `json:"payload"`
 }
 
@@ -349,25 +321,6 @@ type CagRecordUsageEventOptions struct {
 // -----------------------------------------------------------------------------
 // Validation Functions
 // -----------------------------------------------------------------------------
-
-// ValidateGetUsageStatsOpt validates the options for the GetUsageStats method.
-func (s *CagService) ValidateGetUsageStatsOpt(opt *CagGetUsageStatsOptions) error {
-	if opt == nil {
-		return NewValidationError("opt", "option struct is required", ErrMissingRequired)
-	}
-
-	err := ValidateRequired(opt.Period, "Period")
-	if err != nil {
-		return err
-	}
-
-	err = IsValueAuthorized(opt.Period, allowedCagGetUsageStatsPeriod, "Period")
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
 
 // ValidateGetGuideMetricsOpt validates the options for the GetGuideMetrics method.
 func (s *CagService) ValidateGetGuideMetricsOpt(opt *CagGetGuideMetricsOptions) error {
@@ -571,41 +524,6 @@ func (s *CagService) GetEntitlement(ctx context.Context, organizationID string) 
 	}
 
 	result := new(CagCagEntitlement)
-
-	resp, err := s.client.Do(req, result)
-	if err != nil {
-		return nil, resp, err
-	}
-
-	return result, resp, nil
-}
-
-// GetUsageStats gets CAG tool usage statistics for an organization. Returns, for every project, the
-// number of Context Augmentation tool calls recorded over the requested period. Response shape (id
-// / projects[].id,name,toolCallCount) matches the existing SonarQube Cloud contract so clients are
-// unaffected by which host answers the request. Projects with no usage in the period are still
-// returned, with a toolCallCount of zero, and the list is ordered by toolCallCount descending.
-//
-// API endpoint: GET /api/v2/cag/cag-usage-stats/{id}.
-// Enterprise Edition only. Marked internal by SonarQube and subject to change
-// without notice.
-func (s *CagService) GetUsageStats(ctx context.Context, organizationID string, opt *CagGetUsageStatsOptions) (*CagCagUsageStats, *http.Response, error) {
-	err := ValidateRequired(organizationID, "organizationID")
-	if err != nil {
-		return nil, nil, err
-	}
-
-	err = s.ValidateGetUsageStatsOpt(opt)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	req, err := s.client.NewSonarQubeV2APIRequest(ctx, http.MethodGet, "cag/cag-usage-stats/"+url.PathEscape(organizationID), opt, nil)
-	if err != nil {
-		return nil, nil, fmt.Errorf("failed to create request: %w", err)
-	}
-
-	result := new(CagCagUsageStats)
 
 	resp, err := s.client.Do(req, result)
 	if err != nil {

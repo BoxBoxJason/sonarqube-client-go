@@ -14,7 +14,7 @@ type SecurityAlertsService struct {
 	client *Client
 }
 
-//nolint:gochecknoglobals // constant sets of allowed values
+//nolint:gochecknoglobals,goconst // constant sets of allowed values
 var (
 	// allowedSecurityAlertsSearchSort is the set of allowed values for the corresponding option.
 	allowedSecurityAlertsSearchSort = map[string]struct{}{

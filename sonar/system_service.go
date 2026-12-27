@@ -207,6 +207,8 @@ type SystemInfoBundled struct {
 	Architecturejavascriptfrontend string `json:"architecturejavascriptfrontend,omitempty"`
 	// Architecturepythonfrontend is the architecture Python frontend plugin version.
 	Architecturepythonfrontend string `json:"architecturepythonfrontend,omitempty"`
+	// Bom is the bill of materials analysis plugin version.
+	Bom string `json:"bom,omitempty"`
 	// Cayc is the Clean-as-You-Code plugin version.
 	Cayc string `json:"cayc,omitempty"`
 	// Cfamilydependencies is the C-family dependencies plugin version.
@@ -231,6 +233,8 @@ type SystemInfoBundled struct {
 	Dbdpythonfrontend string `json:"dbdpythonfrontend,omitempty"`
 	// Dre is the DRE plugin version.
 	Dre string `json:"dre,omitempty"`
+	// Drescala is the DRE Scala plugin version.
+	Drescala string `json:"drescala,omitempty"`
 	// Flex is the Flex plugin version.
 	Flex string `json:"flex,omitempty"`
 	// Go is the Go plugin version.

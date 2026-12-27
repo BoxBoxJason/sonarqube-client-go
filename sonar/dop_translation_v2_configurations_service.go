@@ -159,6 +159,40 @@ type DopTranslationGitlabSynchronizationRun struct {
 	Id string `json:"id,omitempty"`
 }
 
+// DopTranslationGitlabSynchronizationStatus represents the state of the GitLab auto-provisioning.
+type DopTranslationGitlabSynchronizationStatus struct {
+	// LastSync is the last finished synchronization. Nil when there is none.
+	LastSync *DopTranslationGitlabLastSync `json:"lastSync,omitempty"`
+	// NextSync is the pending or running synchronization. Nil when there is none.
+	NextSync *DopTranslationGitlabNextSync `json:"nextSync,omitempty"`
+	// Enabled tells whether the auto-provisioning is enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// DopTranslationGitlabLastSync represents a finished GitLab synchronization.
+type DopTranslationGitlabLastSync struct {
+	// Status is the synchronization status (e.g. SUCCESS, FAILED).
+	Status string `json:"status,omitempty"`
+	// Summary is the summary of a successful synchronization.
+	Summary string `json:"summary,omitempty"`
+	// ErrorMessage is the error of a failed synchronization.
+	ErrorMessage string `json:"errorMessage,omitempty"`
+	// WarningMessage is the warning raised by the synchronization, if any.
+	WarningMessage string `json:"warningMessage,omitempty"`
+	// StartedAt is the start date, in milliseconds since the epoch.
+	StartedAt int64 `json:"startedAt,omitempty"`
+	// FinishedAt is the end date, in milliseconds since the epoch.
+	FinishedAt int64 `json:"finishedAt,omitempty"`
+	// ExecutionTimeMs is the duration, in milliseconds.
+	ExecutionTimeMs int64 `json:"executionTimeMs,omitempty"`
+}
+
+// DopTranslationGitlabNextSync represents a GitLab synchronization that is not finished.
+type DopTranslationGitlabNextSync struct {
+	// Status is the synchronization status (e.g. PENDING).
+	Status string `json:"status,omitempty"`
+}
+
 // -----------------------------------------------------------------------------
 // Option Types
 // -----------------------------------------------------------------------------
@@ -543,6 +577,15 @@ func (s *DopTranslationService) DeleteGitlabConfiguration(ctx context.Context, i
 	}
 
 	return deleteV2(ctx, s.client, path)
+}
+
+// GetGitlabSynchronizationStatus returns the activation of the GitLab auto-provisioning along with
+// its last and next synchronizations.
+//
+// API endpoint: GET /api/v2/dop-translation/gitlab-synchronization-runs/status.
+// Enterprise Edition only. Since 2026.6. Marked internal by SonarQube.
+func (s *DopTranslationService) GetGitlabSynchronizationStatus(ctx context.Context) (*DopTranslationGitlabSynchronizationStatus, *http.Response, error) {
+	return callV2[DopTranslationGitlabSynchronizationStatus](ctx, s.client, http.MethodGet, "dop-translation/gitlab-synchronization-runs/status", nil, nil)
 }
 
 // StartGitlabSynchronizationRun starts a GitLab synchronization run.
